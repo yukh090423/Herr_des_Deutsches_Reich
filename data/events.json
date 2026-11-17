@@ -1,0 +1,25 @@
+{
+    "quarterly_events": {
+        "event_001": {
+            "name": "산업 호황",
+            "probability": 5,
+            "effects": {
+                "economy": 10,
+                "industry": 15
+            },
+            "budget_effect": 5000
+        }
+    },
+    "ongoing_events": {
+        "event_101": {
+            "name": "경제 불황",
+            "probability": 3,
+            "duration": 4,
+            "effects": {
+                "economy": -10,
+                "social_stability": -5
+            },
+            "budget_effect": -3000
+        }
+    }
+}

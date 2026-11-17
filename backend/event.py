@@ -25,6 +25,9 @@ ongoing_events = eventclass[1]
 def listmaking(quarterly_events, ongoing_events):
     quarterly_event_list = []
     ongoing_event_list = []
+    for i in len(quarterly_events):
+        if quarterly_events:
+            pass
     pass
 
 def final_event_probability(events):

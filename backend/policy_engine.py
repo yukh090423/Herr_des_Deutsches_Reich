@@ -10,7 +10,7 @@ def check_policy_requirements(state, policy):
             return False
         else:
             pass
-        return True
+    return True
 
 def cal_cost(state, policy):
     req_cost = policy["base_cost"]

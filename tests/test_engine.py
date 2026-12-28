@@ -62,18 +62,18 @@ class EngineTests(unittest.TestCase):
         s = self.engine().state
         s["economy"]["price_index"] = 120
         self.assertEqual(cal_cost(s, POLICY), 600)
-        self.assertAlmostEqual(cal_tax(s, 1000, self.engine().national_stats["economy"]), 48000)
+        self.assertAlmostEqual(cal_tax(s, 1000, self.engine().national_stats["economy"]), 30000)
 
     def test_policy_lifecycle(self):
         game = self.engine()
         self.assertTrue(game.enact_policy("test"))
         self.assertEqual(game.state["finance"]["budget"], 99500)
-        self.assertAlmostEqual(game.national_stats["economy"], 323.5)
+        self.assertAlmostEqual(game.national_stats["economy"], 201.75)
         self.assertFalse(game.enact_policy("test"))
         self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 100)
         self.assertEqual(game.advance_turn()["expired_policies"], ["test"])
         self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 0)
-        self.assertAlmostEqual(game.national_stats["economy"], 323.5)
+        self.assertAlmostEqual(game.national_stats["economy"], 201.75)
 
     def test_policy_failure_unchanged(self):
         s = load_initial_state()
@@ -170,7 +170,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(saved["metrics"]), 19)
         self.assertEqual(len(a.national_stats), 6)
         self.assertEqual(a.metric_details["unemployment_rate_pct"]["unit"], "percent")
-        self.assertAlmostEqual(a.national_stats["economy"], 320)
+        self.assertAlmostEqual(a.national_stats["economy"], 200)
 
     def test_approved_aggregation(self):
         model = MetricModel(load_data("metrics.json"))
@@ -189,6 +189,20 @@ class EngineTests(unittest.TestCase):
         model.validate_values(s)
         self.assertEqual(s["real_gdp_million_rm"], 200000)
         self.assertEqual(model.normalize("inflation_rate_pct", -10), model.normalize("inflation_rate_pct", 10))
+
+    def test_1934_draft_economy_normalization(self):
+        model = MetricModel(load_data("metrics.json"), load_data("interactions.json"))
+        values = load_initial_state()["metrics"]
+        values.update(real_gdp_million_rm=80000, unemployment_rate_pct=14,
+                      inflation_rate_pct=3, debt_to_gdp_pct=55)
+        self.assertEqual(model.normalize("real_gdp_million_rm", 80000), 400)
+        self.assertEqual(model.normalize("inflation_rate_pct", 3), 700)
+        self.assertEqual(model.normalize("inflation_rate_pct", 10), 0)
+        self.assertEqual(model.normalize("inflation_rate_pct", -10), 0)
+        self.assertEqual(model.normalize("inflation_rate_pct", 0), 1000)
+        self.assertAlmostEqual(model.indices(values)["economy"], 584.014)
+        self.assertEqual(values["real_gdp_million_rm"], 80000)
+        self.assertEqual(load_data("interactions.json")["scales"]["real_gdp_million_rm"], 100000)
 
     def test_invalid_metric_config(self):
         cfg = load_data("metrics.json")

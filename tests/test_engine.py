@@ -8,15 +8,16 @@ import unittest
 from unittest.mock import patch
 
 from backend.game_engine import GameEngine, load_initial_state, next_turn
-from backend.state_utils import stats_change
+from backend.metrics import MetricModel
+from backend.content import load_data
 from backend.economy import cal_tax, cal_event_expenditure
 from backend.policy_engine import cal_cost
 
 
 EMPTY_EVENTS = {"quarterly_events": {}, "ongoing_events": {}}
 POLICY = {"requirements": {"economy": 100}, "base_cost": 500,
-          "effects": {"economy": 10}, "ongoing": True, "duration": 2, "ongoing_cost": 100}
-EVENT = {"name": "test event", "probability": 100, "effects": {"industry": 2}, "budget_effect": 50}
+          "effects": {"real_gdp_million_rm": 1000}, "ongoing": True, "duration": 2, "ongoing_cost": 100}
+EVENT = {"name": "test event", "probability": 100, "effects": {"production_capacity_index": 2}, "budget_effect": 50}
 
 
 class EngineTests(unittest.TestCase):
@@ -26,6 +27,7 @@ class EngineTests(unittest.TestCase):
         self.data = Path(self.temp.name)
         self.write("initial_stats.json", load_initial_state())
         self.write("game_rules.json", {"tax_scale": 1000})
+        self.write("metrics.json", load_data("metrics.json"))
         self.write("policies.json", {"test": POLICY})
         self.write("events.json", EMPTY_EVENTS)
 
@@ -45,27 +47,29 @@ class EngineTests(unittest.TestCase):
 
     def test_stat_bounds(self):
         s = self.engine().state
-        stats_change(s, "economy", 10000)
-        self.assertEqual(s["national_stats"]["economy"], 1000)
-        stats_change(s, "economy", -10000)
-        self.assertEqual(s["national_stats"]["economy"], 0)
+        model = MetricModel(load_data("metrics.json"))
+        model.apply(s["metrics"], {"resource_supply_pct": 10000})
+        self.assertEqual(s["metrics"]["resource_supply_pct"], 100)
+        model.apply(s["metrics"], {"resource_supply_pct": -10000})
+        self.assertEqual(s["metrics"]["resource_supply_pct"], 0)
+        self.assertEqual(model.indices(s["metrics"])["industry"], 0)
 
     def test_cost_and_tax(self):
         s = self.engine().state
         s["economy"]["price_index"] = 120
         self.assertEqual(cal_cost(s, POLICY), 600)
-        self.assertEqual(cal_tax(s, 1000), 48000)
+        self.assertAlmostEqual(cal_tax(s, 1000, self.engine().national_stats["economy"]), 48000)
 
     def test_policy_lifecycle(self):
         game = self.engine()
         self.assertTrue(game.enact_policy("test"))
         self.assertEqual(game.state["finance"]["budget"], 99500)
-        self.assertEqual(game.state["national_stats"]["economy"], 330)
+        self.assertAlmostEqual(game.national_stats["economy"], 323.5)
         self.assertFalse(game.enact_policy("test"))
         self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 100)
         self.assertEqual(game.advance_turn()["expired_policies"], ["test"])
         self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 0)
-        self.assertEqual(game.state["national_stats"]["economy"], 330)
+        self.assertAlmostEqual(game.national_stats["economy"], 323.5)
 
     def test_policy_failure_unchanged(self):
         s = load_initial_state()
@@ -76,7 +80,7 @@ class EngineTests(unittest.TestCase):
 
     def test_policy_requirement(self):
         s = load_initial_state()
-        s["national_stats"]["economy"] = 0
+        s["metrics"].update(real_gdp_million_rm=0, unemployment_rate_pct=100, inflation_rate_pct=30, debt_to_gdp_pct=200)
         game = GameEngine(s, data_dir=self.data)
         self.assertFalse(game.enact_policy("test"))
         self.assertEqual(game.state, s)
@@ -90,7 +94,8 @@ class EngineTests(unittest.TestCase):
         report = game.advance_turn()
         self.assertEqual(report["quarterly_events"], ["negative", "positive"])
         self.assertEqual(report["budget"]["event_delta"], 30)
-        self.assertEqual(report["stat_changes"]["industry"], 4)
+        self.assertAlmostEqual(report["metric_changes"]["production_capacity_index"], 4)
+        self.assertGreater(report["stat_changes"]["industry"], 0)
         self.assertEqual(cal_event_expenditure({}, {"event": EVENT}), -50)
 
     def test_ongoing_event_lifecycle(self):
@@ -150,6 +155,53 @@ class EngineTests(unittest.TestCase):
         self.write("policies.json", {"test": dict(POLICY, effects={"unknown": 1})})
         with self.assertRaises(ValueError):
             self.engine()
+
+    def test_derived_indices_not_saved(self):
+        a = self.engine()
+        path = self.data / "raw.json"
+        a.save(path)
+        saved = json.loads(path.read_text(encoding="utf-8"))["state"]
+        self.assertNotIn("national_stats", saved)
+        self.assertNotIn("metric_scores", saved)
+        self.assertEqual(len(saved["metrics"]), 19)
+        self.assertEqual(len(a.national_stats), 6)
+        self.assertEqual(a.metric_details["unemployment_rate_pct"]["unit"], "percent")
+        self.assertAlmostEqual(a.national_stats["economy"], 320)
+
+    def test_approved_aggregation(self):
+        model = MetricModel(load_data("metrics.json"))
+        s = self.engine().state["metrics"]
+        s.update(production_capacity_index=80, production_efficiency_pct=70, resource_supply_pct=20)
+        self.assertAlmostEqual(model.indices(s)["industry"], 1000 * .8**.4 * .7**.3 * .2**.3)
+        s.update(military_size_index=80, military_readiness_pct=70, military_support_pct=20)
+        self.assertAlmostEqual(model.indices(s)["military"], 1000 * .8**.4 * .7**.3 * .2**.3)
+
+    def test_normalization_and_raw_units(self):
+        model = MetricModel(load_data("metrics.json"))
+        self.assertAlmostEqual(model.normalize("unemployment_rate_pct", 20), 512)
+        self.assertEqual(model.normalize("real_gdp_million_rm", 200000), 1000)
+        s = self.engine().state["metrics"]
+        s["real_gdp_million_rm"] = 200000
+        model.validate_values(s)
+        self.assertEqual(s["real_gdp_million_rm"], 200000)
+        self.assertEqual(model.normalize("inflation_rate_pct", -10), model.normalize("inflation_rate_pct", 10))
+
+    def test_invalid_metric_config(self):
+        cfg = load_data("metrics.json")
+        cfg["indices"]["industry"]["weights"]["resource_supply_pct"] = .8
+        with self.assertRaises(ValueError):
+            MetricModel(cfg)
+
+    def test_aggregate_effect_rejected(self):
+        self.write("policies.json", {"test": dict(POLICY, effects={"economy": 10})})
+        with self.assertRaises(ValueError):
+            self.engine()
+
+    def test_invalid_raw_state(self):
+        state = self.engine().state
+        state["metrics"]["unemployment_rate_pct"] = 101
+        with self.assertRaises(ValueError):
+            GameEngine(state, data_dir=self.data)
 
     def test_actual_data_initializes(self):
         a = GameEngine(seed=0)

@@ -10,25 +10,15 @@ def number(value, label):
     return value
 
 
-def check_condition(state, stat_name, minpoint):
-    return state["national_stats"][stat_name] >= minpoint
+def check_condition(state, stat_name, minpoint, model):
+    return model.indices(state["metrics"])[stat_name] >= minpoint
 
 
-def stats_change(state, stat_name, deltapoint, *, bounds=(STAT_MIN, STAT_MAX)):
-    current = state["national_stats"][stat_name]
-    state["national_stats"][stat_name] = max(bounds[0], min(bounds[1], current + deltapoint))
+def apply_effects(state, effects, model):
+    model.apply(state["metrics"], effects)
 
 
-def apply_effects(state, effects, *, bounds=(STAT_MIN, STAT_MAX)):
-    for name, delta in effects.items():
-        number(delta, name)
-        if name not in state["national_stats"]:
-            raise ValueError(f"Unknown stat: {name}")
-    for name, delta in effects.items():
-        stats_change(state, name, delta, bounds=bounds)
-
-
-def validate_state(state):
+def validate_state(state, model):
     date = state["game_date"]
     if type(date["year"]) is not int or type(date["quarter"]) is not int or not 1 <= date["quarter"] <= 4:
         raise ValueError("Invalid game date")
@@ -38,12 +28,9 @@ def validate_state(state):
         raise ValueError("Invalid seed")
     if not isinstance(state["player_country"], str) or not state["player_country"]:
         raise ValueError("Invalid player country")
-    stats = state["national_stats"]
-    if not isinstance(stats, dict) or not stats:
-        raise ValueError("Expected national stats")
-    for name, value in stats.items():
-        if not STAT_MIN <= number(value, name) <= STAT_MAX:
-            raise ValueError(f"Stat out of range: {name}")
+    if "national_stats" in state or "metric_scores" in state:
+        raise ValueError("Derived indices must not be stored in game state")
+    model.validate_values(state["metrics"])
     finance = state["finance"]
     for key in ("budget", "reserve", "tax_rate"):
         number(finance[key], key)

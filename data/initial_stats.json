@@ -4,14 +4,6 @@
     "quarter": 3
   },
   "player_country": "DEU",
-  "national_stats": {
-    "economy": 320,
-    "industry": 280,
-    "diplomacy": 280,
-    "military": 250,
-    "regime_stability": 380,
-    "social_stability": 360
-  },
   "finance": {
     "budget": 100000,
     "reserve": 20000,
@@ -30,5 +22,26 @@
   "active_events": {},
   "seed": 0,
   "turn_index": 0,
-  "history": []
+  "history": [],
+  "metrics": {
+    "real_gdp_million_rm": 32000,
+    "unemployment_rate_pct": 31.60096213293212,
+    "inflation_rate_pct": 20.4,
+    "debt_to_gdp_pct": 136,
+    "production_capacity_index": 28.000000000000004,
+    "production_efficiency_pct": 28.000000000000004,
+    "resource_supply_pct": 28.000000000000004,
+    "military_size_index": 25,
+    "military_readiness_pct": 25,
+    "military_support_pct": 25,
+    "international_trust_pct": 28.000000000000004,
+    "international_influence_pct": 28.000000000000004,
+    "diplomatic_network_pct": 28.000000000000004,
+    "political_legitimacy_pct": 38,
+    "political_support_pct": 38,
+    "administrative_capacity_pct": 38,
+    "living_stability_pct": 36,
+    "social_cohesion_pct": 36,
+    "public_trust_pct": 36
+  }
 }

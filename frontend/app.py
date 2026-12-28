@@ -14,7 +14,7 @@ def main():
     game = GameEngine(seed=args.seed)
     for _ in range(args.turns):
         print(json.dumps(game.advance_turn(), ensure_ascii=False))
-    print(json.dumps(game.state["game_date"], ensure_ascii=False))
+    print(json.dumps({"date": game.state["game_date"], "indices": game.national_stats, "metrics": game.metric_details}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

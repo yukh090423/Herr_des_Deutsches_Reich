@@ -3,8 +3,8 @@ from .content import load_data, DATA_DIR
 from .state_utils import check_condition, apply_effects
 
 
-def check_policy_requirements(state, policy):
-    return all(check_condition(state, name, minimum)
+def check_policy_requirements(state, policy, model):
+    return all(check_condition(state, name, minimum, model)
                for name, minimum in policy["requirements"].items())
 
 
@@ -12,16 +12,16 @@ def cal_cost(state, policy):
     return policy["base_cost"] * state["economy"]["price_index"] / 100
 
 
-def check_policy(state, policy, policy_id=None):
+def check_policy(state, policy, model, policy_id=None):
     return (policy_id not in state["active_policies"]
-            and check_policy_requirements(state, policy)
+            and check_policy_requirements(state, policy, model)
             and cal_cost(state, policy) <= state["finance"]["budget"])
 
 
-def run_policy(state, policy_id, policy):
-    if not check_policy(state, policy, policy_id):
+def run_policy(state, policy_id, policy, model):
+    if not check_policy(state, policy, model, policy_id):
         return False
-    apply_effects(state, policy["effects"])
+    apply_effects(state, policy["effects"], model)
     state["finance"]["budget"] -= cal_cost(state, policy)
     if policy["ongoing"]:
         state["active_policies"][policy_id] = {

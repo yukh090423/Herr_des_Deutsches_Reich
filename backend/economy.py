@@ -1,6 +1,6 @@
 """Quarterly fiscal calculations. No I/O or random state."""
-def cal_tax(state, tax_scale):
-    return state["finance"]["tax_rate"] / 100 * state["national_stats"]["economy"] * tax_scale
+def cal_tax(state, tax_scale, economy_index):
+    return state["finance"]["tax_rate"] / 100 * economy_index * tax_scale
 
 
 def cal_ongoing_expenditure(state):
@@ -17,8 +17,8 @@ def cal_extra_expenditure(state, ongoing_events, quarterly_events):
     return cal_ongoing_expenditure(state) + cal_event_expenditure(ongoing_events, quarterly_events)
 
 
-def cal_budget(state, ongoing_events, quarterly_events, tax_scale):
-    income = cal_tax(state, tax_scale)
+def cal_budget(state, ongoing_events, quarterly_events, tax_scale, economy_index):
+    income = cal_tax(state, tax_scale, economy_index)
     upkeep = cal_ongoing_expenditure(state)
     event_delta = -cal_event_expenditure(ongoing_events, quarterly_events)
     before = state["finance"]["budget"]

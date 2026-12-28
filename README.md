@@ -11,3 +11,5 @@ python -m frontend.app --seed 17 --turns 8
 ```
 
 See [Phase 1 technical notes](docs/phase1.md) for retained code, provisional conventions, and limitations.
+
+Metric model: see [native-unit metrics](docs/metrics.md).

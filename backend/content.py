@@ -30,14 +30,14 @@ def _duration(value):
         raise ValueError("Duration must be a positive integer")
 
 
-def validate_content(policies, events, stats):
+def validate_content(policies, events, model):
     if not isinstance(policies, dict):
         raise ValueError("Policies must be an object")
     for key, policy in policies.items():
         if number(policy["base_cost"], key) < 0:
             raise ValueError(f"Negative policy cost: {key}")
-        _stat_map(policy["requirements"], stats)
-        _stat_map(policy["effects"], stats)
+        _stat_map(policy["requirements"], model.index_names)
+        _stat_map(policy["effects"], model.metric_names)
         if type(policy["ongoing"]) is not bool:
             raise ValueError(f"Invalid ongoing flag: {key}")
         if policy["ongoing"]:
@@ -52,8 +52,8 @@ def validate_content(policies, events, stats):
         for key, event in entries.items():
             if not 0 <= number(event["probability"], key) <= 100:
                 raise ValueError(f"Invalid event probability: {key}")
-            _stat_map(event["effects"], stats)
-            _stat_map(event.get("requirements", {}), stats)
+            _stat_map(event["effects"], model.metric_names)
+            _stat_map(event.get("requirements", {}), model.index_names)
             number(event["budget_effect"], key)
             if group == "ongoing_events":
                 _duration(event["duration"])

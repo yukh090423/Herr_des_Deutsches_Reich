@@ -1,0 +1,248 @@
+{
+  "metrics": {
+    "real_gdp_million_rm": {
+      "unit": "million RM, constant-price (prototype)",
+      "min": 0,
+      "max": null,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100000
+      }
+    },
+    "unemployment_rate_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100,
+        "direction": "decreasing",
+        "power": 3
+      }
+    },
+    "inflation_rate_pct": {
+      "unit": "percent",
+      "min": -100,
+      "max": null,
+      "normalization": {
+        "kind": "target",
+        "target": 0,
+        "distance": 30
+      }
+    },
+    "debt_to_gdp_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": null,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 200,
+        "direction": "decreasing"
+      }
+    },
+    "production_capacity_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "production_efficiency_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "resource_supply_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "military_size_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "military_readiness_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "military_support_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "international_trust_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "international_influence_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "diplomatic_network_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "political_legitimacy_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "political_support_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "administrative_capacity_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "living_stability_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "social_cohesion_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "public_trust_pct": {
+      "unit": "percent",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    }
+  },
+  "indices": {
+    "economy": {
+      "method": "arithmetic",
+      "weights": {
+        "real_gdp_million_rm": 0.35,
+        "unemployment_rate_pct": 0.25,
+        "inflation_rate_pct": 0.2,
+        "debt_to_gdp_pct": 0.2
+      }
+    },
+    "industry": {
+      "method": "geometric",
+      "weights": {
+        "production_capacity_index": 0.4,
+        "production_efficiency_pct": 0.3,
+        "resource_supply_pct": 0.3
+      }
+    },
+    "military": {
+      "method": "geometric",
+      "weights": {
+        "military_size_index": 0.4,
+        "military_readiness_pct": 0.3,
+        "military_support_pct": 0.3
+      }
+    },
+    "diplomacy": {
+      "method": "arithmetic",
+      "weights": {
+        "international_trust_pct": 0.35,
+        "international_influence_pct": 0.3,
+        "diplomatic_network_pct": 0.35
+      }
+    },
+    "regime_stability": {
+      "method": "arithmetic",
+      "weights": {
+        "political_legitimacy_pct": 0.35,
+        "political_support_pct": 0.35,
+        "administrative_capacity_pct": 0.3
+      }
+    },
+    "social_stability": {
+      "method": "arithmetic",
+      "weights": {
+        "living_stability_pct": 0.4,
+        "social_cohesion_pct": 0.3,
+        "public_trust_pct": 0.3
+      }
+    }
+  }
+}

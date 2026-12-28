@@ -11,7 +11,7 @@ def classify_events(events):
     return events["quarterly_events"], events["ongoing_events"]
 
 
-def select_events(state, events, rng):
+def select_events(state, events, rng, model):
     quarterly, ongoing = classify_events(events)
     active = state["active_events"]
     selected = {}
@@ -20,7 +20,7 @@ def select_events(state, events, rng):
         for key, event in sorted(definitions.items()):
             if key in active:
                 continue
-            if not all(check_condition(state, name, minimum)
+            if not all(check_condition(state, name, minimum, model)
                        for name, minimum in event.get("requirements", {}).items()):
                 continue
             if rng.random() * 100 >= event["probability"]:
@@ -34,10 +34,10 @@ def select_events(state, events, rng):
     return selected, running, started
 
 
-def apply_event_effects(state, quarterly, ongoing):
+def apply_event_effects(state, quarterly, ongoing, model):
     for group in (quarterly, ongoing):
         for event in group.values():
-            apply_effects(state, event["effects"])
+            apply_effects(state, event["effects"], model)
 
 
 def tick_events(state):

@@ -13,7 +13,9 @@ from .policy_engine import run_policy, tick_policies
 from .event import select_events, apply_event_effects, tick_events
 from .economy import cal_budget
 
-SAVE_VERSION = 1
+from .metrics import MetricModel
+
+SAVE_VERSION = 2
 
 
 def load_initial_state(data_dir=DATA_DIR):
@@ -38,15 +40,17 @@ class GameEngine:
         self._state = deepcopy(load_initial_state(data_dir) if state is None else state)
         if seed is not None:
             self._state["seed"] = seed
-        validate_state(self._state)
+        self._metric_config = load_data("metrics.json", data_dir)
+        self._model = MetricModel(self._metric_config)
+        validate_state(self._state, self._model)
         self._policies = load_data("policies.json", data_dir)
         self._events = load_data("events.json", data_dir)
         self._rules = load_data("game_rules.json", data_dir)
-        validate_content(self._policies, self._events, self._state["national_stats"])
+        validate_content(self._policies, self._events, self._model)
         if number(self._rules["tax_scale"], "tax_scale") < 0:
             raise ValueError("Negative tax scale")
         self._validate_references(self._state)
-        self._content_digest = _digest([self._rules, self._policies, self._events])
+        self._content_digest = _digest([self._rules, self._policies, self._events, self._metric_config])
 
     def _validate_references(self, state):
         if not set(state["active_events"]) <= set(self._events["ongoing_events"]):
@@ -65,23 +69,33 @@ class GameEngine:
     def state(self):
         return deepcopy(self._state)
 
+    @property
+    def national_stats(self):
+        return self._model.indices(self._state["metrics"])
+
+    @property
+    def metric_details(self):
+        return self._model.describe(self._state["metrics"])
+
     def enact_policy(self, policy_id):
         candidate = self.state
-        if not run_policy(candidate, policy_id, self._policies[policy_id]):
+        if not run_policy(candidate, policy_id, self._policies[policy_id], self._model):
             return False
         candidate["history"].append({"type": "policy", "date": deepcopy(candidate["game_date"]), "id": policy_id})
-        validate_state(candidate)
+        validate_state(candidate, self._model)
         self._state = candidate
         return True
 
     def advance_turn(self):
         candidate = self.state
         date = deepcopy(candidate["game_date"])
-        before_stats = deepcopy(candidate["national_stats"])
+        before_metrics = deepcopy(candidate["metrics"])
+        before_stats = self._model.indices(before_metrics)
         rng = random.Random(f'{candidate["seed"]}:{candidate["turn_index"]}')
-        quarterly, ongoing, started = select_events(candidate, self._events, rng)
-        apply_event_effects(candidate, quarterly, ongoing)
-        ledger = cal_budget(candidate, ongoing, quarterly, self._rules["tax_scale"])
+        quarterly, ongoing, started = select_events(candidate, self._events, rng, self._model)
+        apply_event_effects(candidate, quarterly, ongoing, self._model)
+        after_stats = self._model.indices(candidate["metrics"])
+        ledger = cal_budget(candidate, ongoing, quarterly, self._rules["tax_scale"], after_stats["economy"])
         expired_policies = tick_policies(candidate)
         expired_events = tick_events(candidate)
         next_turn(candidate)
@@ -91,10 +105,11 @@ class GameEngine:
             "quarterly_events": list(quarterly), "active_events": list(ongoing),
             "started_events": started, "expired_events": expired_events,
             "expired_policies": expired_policies, "budget": ledger,
-            "stat_changes": {name: value - before_stats[name] for name, value in candidate["national_stats"].items()},
+            "metric_changes": {name: value - before_metrics[name] for name, value in candidate["metrics"].items()},
+            "stat_changes": {name: value - before_stats[name] for name, value in after_stats.items()},
         }
         candidate["history"].append(report)
-        validate_state(candidate)
+        validate_state(candidate, self._model)
         self._state = candidate
         return deepcopy(report)
 

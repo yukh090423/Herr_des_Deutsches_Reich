@@ -19,3 +19,16 @@ Interaction model: see [convergent metric propagation](docs/interactions.md).
 Initial scenario and fiscal ledger: see [1934 Q3 scenario](docs/scenario-1934.md).
 
 Common policies and lifecycle: see [policy content](docs/policies.md).
+
+Load the bundled fresh prototype or save a separate playtest:
+
+```sh
+python -m frontend.app --load data/save_game.json --list-policies
+python -m frontend.app --load data/save_game.json --policy employment_plan --turns 2 --save playtest.json
+```
+
+After changing game content, regenerate the tracked prototype (not a player's saved progress):
+
+```sh
+python -m frontend.app --turns 0 --save data/save_game.json
+```

@@ -58,6 +58,14 @@ class MetricModel:
     def index_names(self):
         return set(self._indices)
 
+    def requirement_bounds(self, name):
+        if name in self.index_names:
+            return 0, 1000
+        if name in self.metric_names:
+            spec = self._metrics[name]
+            return spec["min"], spec["max"]
+        raise ValueError(f"Unknown stat: {name}")
+
     def validate_values(self, values):
         if not isinstance(values, dict) or set(values) != self.metric_names:
             raise ValueError("Raw metric keys differ from the configured schema")

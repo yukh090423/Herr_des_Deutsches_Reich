@@ -36,7 +36,12 @@ def validate_content(policies, events, model):
     for key, policy in policies.items():
         if number(policy["base_cost"], key) < 0:
             raise ValueError(f"Negative policy cost: {key}")
-        _stat_map(policy["requirements"], model.index_names)
+        requirements = policy["requirements"]
+        _stat_map(requirements, model.index_names | model.metric_names)
+        for name, minimum in requirements.items():
+            low, high = model.requirement_bounds(name)
+            if minimum < low or (high is not None and minimum > high):
+                raise ValueError(f"Policy requirement outside domain: {key}: {name}")
         _stat_map(policy["effects"], model.metric_names)
         kind = policy["type"]
         if kind not in ("one_time", "repeat", "active", "delayed"):

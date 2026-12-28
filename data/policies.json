@@ -4,7 +4,9 @@
     "category": "economy",
     "type": "repeat",
     "base_cost": 80,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 30
+    },
     "effects": {
       "unemployment_rate_pct": -2,
       "debt_to_gdp_pct": 0.5
@@ -19,7 +21,9 @@
     "category": "economy",
     "type": "one_time",
     "base_cost": 35,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 55
+    },
     "effects": {
       "political_support_pct": -5
     },
@@ -49,7 +53,9 @@
     "category": "economy",
     "type": "repeat",
     "base_cost": 45,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 40
+    },
     "effects": {
       "inflation_rate_pct": -1,
       "real_gdp_million_rm": -400
@@ -64,7 +70,10 @@
     "category": "industry",
     "type": "repeat",
     "base_cost": 120,
-    "requirements": {},
+    "requirements": {
+      "production_capacity_index": 35,
+      "resource_supply_pct": 25
+    },
     "effects": {
       "production_capacity_index": 10
     },
@@ -78,7 +87,10 @@
     "category": "industry",
     "type": "repeat",
     "base_cost": 90,
-    "requirements": {},
+    "requirements": {
+      "production_capacity_index": 50,
+      "administrative_capacity_pct": 40
+    },
     "effects": {
       "production_efficiency_pct": 8
     },
@@ -92,7 +104,9 @@
     "category": "industry",
     "type": "active",
     "base_cost": 40,
-    "requirements": {},
+    "requirements": {
+      "international_trust_pct": 20
+    },
     "effects": {
       "resource_supply_pct": 10
     },
@@ -105,7 +119,10 @@
     "category": "industry",
     "type": "delayed",
     "base_cost": 110,
-    "requirements": {},
+    "requirements": {
+      "production_capacity_index": 50,
+      "administrative_capacity_pct": 50
+    },
     "effects": {
       "resource_supply_pct": 12
     },
@@ -119,7 +136,9 @@
     "category": "society",
     "type": "repeat",
     "base_cost": 60,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 25
+    },
     "effects": {
       "living_stability_pct": 8
     },
@@ -133,7 +152,9 @@
     "category": "society",
     "type": "delayed",
     "base_cost": 100,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 55
+    },
     "effects": {
       "production_efficiency_pct": 5,
       "administrative_capacity_pct": 5
@@ -162,7 +183,10 @@
     "category": "society",
     "type": "active",
     "base_cost": 55,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 50,
+      "economy": 400
+    },
     "effects": {
       "living_stability_pct": 10
     },
@@ -216,7 +240,9 @@
     "category": "government",
     "type": "repeat",
     "base_cost": 25,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 30
+    },
     "effects": {
       "public_trust_pct": 6,
       "administrative_capacity_pct": -2
@@ -244,7 +270,9 @@
     "category": "diplomacy",
     "type": "active",
     "base_cost": 30,
-    "requirements": {},
+    "requirements": {
+      "international_trust_pct": 20
+    },
     "effects": {
       "diplomatic_network_pct": 8
     },
@@ -257,7 +285,10 @@
     "category": "diplomacy",
     "type": "repeat",
     "base_cost": 50,
-    "requirements": {},
+    "requirements": {
+      "diplomacy": 400,
+      "international_trust_pct": 30
+    },
     "effects": {
       "international_influence_pct": 7
     },
@@ -271,7 +302,9 @@
     "category": "diplomacy",
     "type": "repeat",
     "base_cost": 45,
-    "requirements": {},
+    "requirements": {
+      "international_trust_pct": 30
+    },
     "effects": {
       "resource_supply_pct": 5,
       "international_trust_pct": 5
@@ -286,7 +319,9 @@
     "category": "defense",
     "type": "repeat",
     "base_cost": 45,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 30
+    },
     "effects": {
       "military_readiness_pct": 6
     },
@@ -315,7 +350,9 @@
     "category": "defense",
     "type": "active",
     "base_cost": 35,
-    "requirements": {},
+    "requirements": {
+      "administrative_capacity_pct": 45
+    },
     "effects": {
       "administrative_capacity_pct": 4,
       "military_readiness_pct": 3
@@ -329,7 +366,9 @@
     "category": "defense",
     "type": "repeat",
     "base_cost": 60,
-    "requirements": {},
+    "requirements": {
+      "production_capacity_index": 40
+    },
     "effects": {
       "production_capacity_index": 6,
       "military_support_pct": -5

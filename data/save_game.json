@@ -1,0 +1,71 @@
+{
+  "version": 4,
+  "content_digest": "611b177acd0da6e0e69da55b3fd4b3e2d699d8a1ecd04e2113c444f4af7c26c5",
+  "state": {
+    "game_date": {
+      "year": 1934,
+      "quarter": 3
+    },
+    "player_country": "DEU",
+    "finance": {
+      "budget": 300,
+      "policy_fiscal_deltas": {
+        "revenue": 0,
+        "expenditure": 0
+      }
+    },
+    "economy": {
+      "price_index": 100,
+      "wartime_economy": false,
+      "gdp_deflator": 79.45
+    },
+    "national_focus": {
+      "selected": [],
+      "selection_completed": false,
+      "selection_count": 2,
+      "political": null
+    },
+    "active_policies": {},
+    "active_events": {},
+    "seed": 0,
+    "turn_index": 0,
+    "history": [],
+    "metrics": {
+      "real_gdp_million_rm": 80000,
+      "unemployment_rate_pct": 14,
+      "inflation_rate_pct": 3,
+      "debt_to_gdp_pct": 55,
+      "production_capacity_index": 70,
+      "production_efficiency_pct": 65,
+      "resource_supply_pct": 40,
+      "military_size_index": 20,
+      "military_readiness_pct": 40,
+      "military_support_pct": 40,
+      "international_trust_pct": 25,
+      "international_influence_pct": 50,
+      "diplomatic_network_pct": 35,
+      "political_legitimacy_pct": 25,
+      "political_support_pct": 40,
+      "administrative_capacity_pct": 65,
+      "living_stability_pct": 50,
+      "social_cohesion_pct": 30,
+      "public_trust_pct": 35
+    },
+    "country_name": "Deutsches Reich",
+    "scenario": {
+      "id": "deu_1934_q3",
+      "historical_divergence_date": "1934-08-03",
+      "fictional_divergence": true
+    },
+    "government": {
+      "form": "one_party_transitional_government",
+      "presidency": "abolished",
+      "political_route": null
+    },
+    "military": {
+      "organization_name": "Reichswehr"
+    },
+    "policy_last_enacted": {},
+    "pending_policies": {}
+  }
+}

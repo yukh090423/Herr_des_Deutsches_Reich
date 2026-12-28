@@ -2,7 +2,7 @@
 from copy import deepcopy
 from math import fsum
 from .content import load_data, DATA_DIR
-from .state_utils import check_condition, apply_effects, number
+from .state_utils import apply_effects, number
 
 FISCAL_KEYS = ("revenue", "expenditure")
 
@@ -36,7 +36,17 @@ def _occupied(state, key, policies):
         key in state["policy_last_enacted"] and policies[key]["type"] != "active")
 
 
-def policy_blockers(state, policy_id, policies, model):
+def policy_requirement_status(state, policy, policies, model):
+    """AND-combined inclusive minima against the current effective state."""
+    metrics = effective_state(state, policies, model)["metrics"]
+    values = {**metrics, **model.indices(metrics)}
+    return {name: {"minimum": minimum, "current": values[name],
+                   "met": values[name] >= minimum,
+                   "scale": "raw" if name in model.metric_names else "aggregate"}
+            for name, minimum in policy["requirements"].items()}
+
+
+def policy_blockers(state, policy_id, policies, model, *, requirement_status=None):
     policy = policies[policy_id]
     kind = policy["type"]
     last = state["policy_last_enacted"].get(policy_id)
@@ -54,9 +64,9 @@ def policy_blockers(state, policy_id, policies, model):
         if key != policy_id and _occupied(state, key, policies) and (
             key in policy.get("excludes", []) or policy_id in other.get("excludes", [])):
             result.append("excluded:" + key)
-    view = effective_state(state, policies, model)
-    if not all(check_condition(view, name, minimum, model)
-               for name, minimum in policy["requirements"].items()):
+    status = (policy_requirement_status(state, policy, policies, model)
+              if requirement_status is None else requirement_status)
+    if not all(entry["met"] for entry in status.values()):
         result.append("requirements")
     if cal_cost(state, policy) > state["finance"]["budget"]:
         result.append("budget")

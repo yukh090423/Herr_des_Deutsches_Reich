@@ -10,7 +10,7 @@ import tempfile
 from .content import DATA_DIR, load_data, read_json, validate_content
 from .state_utils import number, validate_state
 from .policy_engine import (run_policy, stop_policy, stop_unaffordable, process_policy_boundary,
-                            effective_state, policy_blockers, cal_cost)
+                            effective_state, policy_blockers, policy_requirement_status, cal_cost)
 from .event import select_events, apply_event_effects, tick_events
 from .economy import cal_budget, nominal_gdp, advance_price_levels, validate_fiscal_rules
 
@@ -106,8 +106,11 @@ class GameEngine:
     def policy_catalog(self):
         result = {}
         for key, policy in sorted(self._policies.items()):
-            reasons = policy_blockers(self._state, key, self._policies, self._model)
+            status = policy_requirement_status(self._state, policy, self._policies, self._model)
+            reasons = policy_blockers(self._state, key, self._policies, self._model,
+                                      requirement_status=status)
             result[key] = {**deepcopy(policy), "cost": cal_cost(self._state, policy),
+                           "requirement_status": status,
                            "available": not reasons, "blockers": reasons,
                            "active": key in self._state["active_policies"],
                            "pending": key in self._state["pending_policies"]}

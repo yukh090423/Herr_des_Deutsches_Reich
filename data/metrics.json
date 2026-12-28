@@ -1,7 +1,7 @@
 {
   "metrics": {
     "real_gdp_million_rm": {
-      "unit": "million RM, constant-price (prototype)",
+      "unit": "million RM, 1928 constant prices, annualized",
       "min": 0,
       "max": null,
       "normalization": {
@@ -23,7 +23,7 @@
       }
     },
     "inflation_rate_pct": {
-      "unit": "percent",
+      "unit": "percent, annual year-over-year",
       "min": -100,
       "max": null,
       "normalization": {
@@ -33,7 +33,7 @@
       }
     },
     "debt_to_gdp_pct": {
-      "unit": "percent",
+      "unit": "percent of annual nominal GDP (broad public debt)",
       "min": 0,
       "max": null,
       "normalization": {

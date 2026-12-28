@@ -11,13 +11,13 @@ from backend.game_engine import GameEngine, load_initial_state, next_turn
 from backend.metrics import MetricModel
 from backend.interactions import InteractionModel
 from backend.content import load_data
-from backend.economy import cal_tax, cal_event_expenditure
+from backend.economy import nominal_gdp, ordinary_revenue, cal_event_expenditure
 from backend.policy_engine import cal_cost
 
 
 EMPTY_EVENTS = {"quarterly_events": {}, "ongoing_events": {}}
-POLICY = {"requirements": {"economy": 100}, "base_cost": 500,
-          "effects": {"real_gdp_million_rm": 1000}, "ongoing": True, "duration": 2, "ongoing_cost": 100}
+POLICY = {"requirements": {"economy": 100}, "base_cost": 50,
+          "effects": {"real_gdp_million_rm": 1000}, "ongoing": True, "duration": 2, "ongoing_cost": 10}
 EVENT = {"name": "test event", "probability": 100, "effects": {"production_capacity_index": 2}, "budget_effect": 50}
 
 
@@ -27,7 +27,7 @@ class EngineTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.data = Path(self.temp.name)
         self.write("initial_stats.json", load_initial_state())
-        self.write("game_rules.json", {"tax_scale": 1000})
+        self.write("game_rules.json", load_data("game_rules.json"))
         self.write("metrics.json", load_data("metrics.json"))
         # Keep legacy direct-effect tests isolated; focused tests enable the real graph.
         config = load_data("interactions.json")
@@ -58,22 +58,22 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(s["metrics"]["resource_supply_pct"], 0)
         self.assertEqual(model.indices(s["metrics"])["industry"], 0)
 
-    def test_cost_and_tax(self):
+    def test_cost_and_revenue(self):
         s = self.engine().state
         s["economy"]["price_index"] = 120
-        self.assertEqual(cal_cost(s, POLICY), 600)
-        self.assertAlmostEqual(cal_tax(s, 1000, self.engine().national_stats["economy"]), 30000)
+        self.assertEqual(cal_cost(s, POLICY), 60)
+        self.assertAlmostEqual(ordinary_revenue(s, load_data("game_rules.json")["fiscal"]), 1615)
 
     def test_policy_lifecycle(self):
         game = self.engine()
         self.assertTrue(game.enact_policy("test"))
-        self.assertEqual(game.state["finance"]["budget"], 99500)
-        self.assertAlmostEqual(game.national_stats["economy"], 201.75)
+        self.assertEqual(game.state["finance"]["budget"], 250)
+        self.assertAlmostEqual(game.national_stats["economy"], 585.764)
         self.assertFalse(game.enact_policy("test"))
-        self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 100)
+        self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 10)
         self.assertEqual(game.advance_turn()["expired_policies"], ["test"])
         self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 0)
-        self.assertAlmostEqual(game.national_stats["economy"], 201.75)
+        self.assertAlmostEqual(game.national_stats["economy"], 585.764)
 
     def test_policy_failure_unchanged(self):
         s = load_initial_state()
@@ -137,7 +137,9 @@ class EngineTests(unittest.TestCase):
         a = self.engine()
         path = self.data / "save.json"
         a.save(path)
-        self.write("game_rules.json", {"tax_scale": 2})
+        rules = load_data("game_rules.json")
+        rules["fiscal"]["annual_ordinary_revenue"] = 6400
+        self.write("game_rules.json", rules)
         with self.assertRaises(ValueError):
             GameEngine.load(path, data_dir=self.data)
 
@@ -145,7 +147,7 @@ class EngineTests(unittest.TestCase):
         a = self.engine()
         s = a.state
         s["finance"]["budget"] = -100
-        self.assertEqual(a.state["finance"]["budget"], 100000)
+        self.assertEqual(a.state["finance"]["budget"], 300)
 
     def test_atomic_turn_failure(self):
         a = self.engine()
@@ -170,7 +172,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(len(saved["metrics"]), 19)
         self.assertEqual(len(a.national_stats), 6)
         self.assertEqual(a.metric_details["unemployment_rate_pct"]["unit"], "percent")
-        self.assertAlmostEqual(a.national_stats["economy"], 200)
+        self.assertAlmostEqual(a.national_stats["economy"], 584.014)
 
     def test_approved_aggregation(self):
         model = MetricModel(load_data("metrics.json"))
@@ -313,6 +315,82 @@ class EngineTests(unittest.TestCase):
         self.write("interactions.json", cfg)
         with self.assertRaises(ValueError):
             GameEngine.load(path, data_dir=self.data)
+
+    def test_initial_scenario_values(self):
+        game = GameEngine(seed=17)
+        self.assertEqual(list(game.state["metrics"].values()),
+                         [80000, 14, 3, 55, 70, 65, 40, 20, 40, 40, 25, 50, 35, 25, 40, 65, 50, 30, 35])
+        self.assertEqual(game.state["country_name"], "Deutsches Reich")
+        self.assertEqual(game.state["scenario"]["historical_divergence_date"], "1934-08-03")
+        self.assertEqual(game.state["government"]["presidency"], "abolished")
+        self.assertIsNone(game.state["national_focus"]["political"])
+        self.assertEqual(game.state["military"]["organization_name"], "Reichswehr")
+        self.assertAlmostEqual(game.annual_nominal_gdp, 63560)
+        self.assertEqual(game.state["turn_index"], 0)
+        self.assertEqual(game.state["history"], [])
+        self.assertEqual(game.state["finance"], {"budget": 300})
+
+    def test_balanced_first_quarter_and_price_growth(self):
+        game = self.engine()
+        self.assertAlmostEqual(nominal_gdp(game.state), 63560)
+        before = game.state["metrics"]
+        report = game.advance_turn()["budget"]
+        self.assertAlmostEqual(report["annual_real_gdp"], 80000)
+        self.assertAlmostEqual(report["quarter_nominal_gdp"], 15890)
+        self.assertAlmostEqual(report["ordinary_revenue"], 1615)
+        self.assertAlmostEqual(report["ordinary_expenditure"], 1615)
+        self.assertAlmostEqual(report["ordinary_balance"], 0)
+        self.assertAlmostEqual(report["after"], 300)
+        self.assertEqual(game.state["metrics"], before)
+        self.assertAlmostEqual(game.state["economy"]["gdp_deflator"], 79.45 * 1.03**.25)
+        self.assertAlmostEqual(game.state["economy"]["price_index"], 100 * 1.03**.25)
+        second = game.advance_turn()["budget"]
+        self.assertAlmostEqual(second["ordinary_revenue"], 1615 * 1.03**.25)
+        self.assertAlmostEqual(second["ordinary_expenditure"], 1615)
+
+    def test_revenue_uses_nominal_gdp(self):
+        rules = load_data("game_rules.json")["fiscal"]
+        s = self.engine().state
+        s["metrics"]["real_gdp_million_rm"] *= 1.1
+        self.assertAlmostEqual(ordinary_revenue(s, rules), 1615 * 1.1)
+        s["economy"]["gdp_deflator"] *= 1.1
+        self.assertAlmostEqual(ordinary_revenue(s, rules), 1615 * 1.21)
+
+    def test_rebalanced_boom(self):
+        events = load_data("events.json")
+        event = dict(events["quarterly_events"]["event_001"], probability=100)
+        self.write("events.json", {"quarterly_events": {"event_001": event}, "ongoing_events": {}})
+        self.write("interactions.json", load_data("interactions.json"))
+        game = self.engine()
+        report = game.advance_turn()
+        self.assertEqual(report["direct_metric_effects"], {"production_capacity_index": 1})
+        self.assertAlmostEqual(report["metric_changes"]["real_gdp_million_rm"], 250/.97, places=6)
+        self.assertEqual(report["budget"]["event_delta"], 15)
+        self.assertAlmostEqual(report["budget"]["after"], 315 + 1615 * (250/.97)/80000, places=6)
+
+    def test_rebalanced_recession(self):
+        event = dict(load_data("events.json")["ongoing_events"]["event_101"], probability=100)
+        self.write("events.json", {"quarterly_events": {}, "ongoing_events": {"event_101": event}})
+        self.write("interactions.json", load_data("interactions.json"))
+        game = self.engine()
+        for i in range(4):
+            report = game.advance_turn()
+            self.assertEqual(report["direct_metric_effects"], {"real_gdp_million_rm": -600})
+            self.assertAlmostEqual(report["metric_changes"]["real_gdp_million_rm"], -600/.97, places=6)
+            self.assertEqual(report["budget"]["event_delta"], -15)
+            self.assertEqual(report["expired_events"], ["event_101"] if i == 3 else [])
+        self.assertEqual(game.state["active_events"], {})
+
+    def test_fiscal_rules_and_deflator_validation(self):
+        bad = self.engine().state
+        bad["economy"]["gdp_deflator"] = 0
+        with self.assertRaises(ValueError):
+            GameEngine(bad, data_dir=self.data)
+        rules = load_data("game_rules.json")
+        rules["fiscal"]["reference_annual_nominal_gdp"] = 0
+        self.write("game_rules.json", rules)
+        with self.assertRaises(ValueError):
+            self.engine()
 
     def test_actual_data_initializes(self):
         a = GameEngine(seed=0)

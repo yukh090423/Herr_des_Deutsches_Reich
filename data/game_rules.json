@@ -1,3 +1,8 @@
 {
-  "tax_scale": 1000
+  "fiscal": {
+    "currency": "million RM",
+    "reference_annual_nominal_gdp": 63560,
+    "annual_ordinary_revenue": 6460,
+    "annual_ordinary_expenditure": 6460
+  }
 }

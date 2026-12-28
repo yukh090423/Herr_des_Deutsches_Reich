@@ -11,11 +11,11 @@ from .content import DATA_DIR, load_data, read_json, validate_content
 from .state_utils import number, validate_state
 from .policy_engine import run_policy, tick_policies
 from .event import select_events, apply_event_effects, tick_events
-from .economy import cal_budget
+from .economy import cal_budget, nominal_gdp, advance_price_levels, validate_fiscal_rules
 
 from .metrics import MetricModel
 
-SAVE_VERSION = 2
+SAVE_VERSION = 3
 
 
 def load_initial_state(data_dir=DATA_DIR):
@@ -48,8 +48,7 @@ class GameEngine:
         self._events = load_data("events.json", data_dir)
         self._rules = load_data("game_rules.json", data_dir)
         validate_content(self._policies, self._events, self._model)
-        if number(self._rules["tax_scale"], "tax_scale") < 0:
-            raise ValueError("Negative tax scale")
+        validate_fiscal_rules(self._rules["fiscal"])
         self._validate_references(self._state)
         self._content_digest = _digest([self._rules, self._policies, self._events, self._metric_config, self._interaction_config])
 
@@ -78,6 +77,10 @@ class GameEngine:
     def metric_details(self):
         return self._model.describe(self._state["metrics"])
 
+    @property
+    def annual_nominal_gdp(self):
+        return nominal_gdp(self._state)
+
     def enact_policy(self, policy_id):
         candidate = self.state
         before = deepcopy(candidate["metrics"])
@@ -99,7 +102,10 @@ class GameEngine:
         quarterly, ongoing, started = select_events(candidate, self._events, rng, self._model)
         direct = apply_event_effects(candidate, quarterly, ongoing, self._model)
         after_stats = self._model.indices(candidate["metrics"])
-        ledger = cal_budget(candidate, ongoing, quarterly, self._rules["tax_scale"], after_stats["economy"])
+        ledger = cal_budget(candidate, ongoing, quarterly, self._rules["fiscal"])
+        # Settle using the opening price level; update prices for the next quarter.
+        factor = advance_price_levels(candidate)
+        ledger["next_price_factor"] = factor
         expired_policies = tick_policies(candidate)
         expired_events = tick_events(candidate)
         next_turn(candidate)

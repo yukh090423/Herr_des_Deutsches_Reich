@@ -15,3 +15,5 @@ See [Phase 1 technical notes](docs/phase1.md) for retained code, provisional con
 Metric model: see [native-unit metrics](docs/metrics.md).
 
 Interaction model: see [convergent metric propagation](docs/interactions.md).
+
+Initial scenario and fiscal ledger: see [1934 Q3 scenario](docs/scenario-1934.md).

@@ -32,12 +32,14 @@ def validate_state(state, model):
         raise ValueError("Derived indices must not be stored in game state")
     model.validate_values(state["metrics"])
     finance = state["finance"]
-    for key in ("budget", "reserve", "tax_rate"):
-        number(finance[key], key)
-    if not 0 <= finance["tax_rate"] <= 100:
-        raise ValueError("tax_rate must be a percentage")
-    if number(state["economy"]["price_index"], "price_index") <= 0:
-        raise ValueError("price_index must be positive")
+    number(finance["budget"], "budget")
+    for name in ("price_index", "gdp_deflator"):
+        if number(state["economy"][name], name) <= 0:
+            raise ValueError(f"{name} must be positive")
+    if state["metrics"]["inflation_rate_pct"] <= -100:
+        raise ValueError("Inflation must be greater than -100 percent for positive prices")
+    if "nominal_gdp" in state["economy"]:
+        raise ValueError("Nominal GDP is derived, not saved")
     for group in ("active_policies", "active_events"):
         if not isinstance(state[group], dict):
             raise ValueError(f"Invalid {group}")

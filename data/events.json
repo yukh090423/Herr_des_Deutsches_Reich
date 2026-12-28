@@ -4,10 +4,9 @@
       "name": "산업 호황",
       "probability": 5,
       "effects": {
-        "real_gdp_million_rm": 1000,
-        "production_capacity_index": 1.5
+        "production_capacity_index": 1
       },
-      "budget_effect": 5000
+      "budget_effect": 15
     }
   },
   "ongoing_events": {
@@ -16,10 +15,9 @@
       "probability": 3,
       "duration": 4,
       "effects": {
-        "real_gdp_million_rm": -1000,
-        "living_stability_pct": -0.5
+        "real_gdp_million_rm": -600
       },
-      "budget_effect": -3000
+      "budget_effect": -15
     }
   }
 }

@@ -1,34 +1,51 @@
-import json
-from pathlib import Path
+"""Deterministic selection and lifetime handling for data-defined events."""
+from .content import load_data, DATA_DIR
+from .state_utils import apply_effects, check_condition
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 
-def load_events():
-    file_path = BASE_DIR / "data" / "events.json"
+def load_events(data_dir=DATA_DIR):
+    return load_data("events.json", data_dir)
 
-    with open(file_path, "r", encoding="utf-8") as file:
-        events = json.load(file)
 
-    return events
+def classify_events(events):
+    return events["quarterly_events"], events["ongoing_events"]
 
-events = load_events()
 
-def classify_events(events): 
-    quarterly_events = events["quarterly_events"]
-    ongoing_events = events["ongoing_events"]
-    return quarterly_events, ongoing_events
+def select_events(state, events, rng):
+    quarterly, ongoing = classify_events(events)
+    active = state["active_events"]
+    selected = {}
+    started = []
+    for group, definitions in (("quarterly", quarterly), ("ongoing", ongoing)):
+        for key, event in sorted(definitions.items()):
+            if key in active:
+                continue
+            if not all(check_condition(state, name, minimum)
+                       for name, minimum in event.get("requirements", {}).items()):
+                continue
+            if rng.random() * 100 >= event["probability"]:
+                continue
+            if group == "quarterly":
+                selected[key] = event
+            else:
+                active[key] = {"remaining_turns": event["duration"]}
+                started.append(key)
+    running = {key: ongoing[key] for key in sorted(active)}
+    return selected, running, started
 
-eventclass = classify_events(events)
-quarterly_events = eventclass[0]
-ongoing_events = eventclass[1]
 
-def listmaking(quarterly_events, ongoing_events):
-    quarterly_event_list = []
-    ongoing_event_list = []
-    for i in len(quarterly_events):
-        if quarterly_events:
-            pass
-    pass
+def apply_event_effects(state, quarterly, ongoing):
+    for group in (quarterly, ongoing):
+        for event in group.values():
+            apply_effects(state, event["effects"])
 
-def final_event_probability(events):
-    pass
+
+def tick_events(state):
+    expired = []
+    for key, entry in sorted(state["active_events"].items()):
+        entry["remaining_turns"] -= 1
+        if entry["remaining_turns"] == 0:
+            expired.append(key)
+    for key in expired:
+        del state["active_events"][key]
+    return expired

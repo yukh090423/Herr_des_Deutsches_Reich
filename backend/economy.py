@@ -1,24 +1,27 @@
-def cal_tax(state):
-    tax = state["economy"]["tax_rate"] * state["national_stats"]["economy"] * 1000
-    return tax
+"""Quarterly fiscal calculations. No I/O or random state."""
+def cal_tax(state, tax_scale):
+    return state["finance"]["tax_rate"] / 100 * state["national_stats"]["economy"] * tax_scale
+
 
 def cal_ongoing_expenditure(state):
-    expenditure = 0
-    for policy in state["active_policies"].values():
-        expenditure += policy["ongoing_cost"]
-    return expenditure
+    return sum(policy["ongoing_cost"] for policy in state["active_policies"].values())
+
 
 def cal_event_expenditure(ongoing_events, quarterly_events):
-    expenditure = 0
-    for value in quarterly_events.values():
-        expenditure += value["budget_effect"]
-    for value in ongoing_events.values():
-        expenditure += value["budget_effect"]
-    return expenditure
+    # Positive budget_effect is revenue, negative is expenditure.
+    return -sum(event["budget_effect"] for group in (ongoing_events, quarterly_events)
+                for event in group.values())
+
 
 def cal_extra_expenditure(state, ongoing_events, quarterly_events):
-    expenditure = cal_ongoing_expenditure(state) + cal_event_expenditure(ongoing_events, quarterly_events)
-    return expenditure
+    return cal_ongoing_expenditure(state) + cal_event_expenditure(ongoing_events, quarterly_events)
 
-def cal_budget(state, ongoing_events, quarterly_events):
-    state["finance"]["budget"] += cal_tax(state) - cal_extra_expenditure(state, ongoing_events, quarterly_events)
+
+def cal_budget(state, ongoing_events, quarterly_events, tax_scale):
+    income = cal_tax(state, tax_scale)
+    upkeep = cal_ongoing_expenditure(state)
+    event_delta = -cal_event_expenditure(ongoing_events, quarterly_events)
+    before = state["finance"]["budget"]
+    state["finance"]["budget"] += income - upkeep + event_delta
+    return {"before": before, "tax_income": income, "policy_upkeep": upkeep,
+            "event_delta": event_delta, "after": state["finance"]["budget"]}

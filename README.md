@@ -1,2 +1,13 @@
 # Herr-des-Deutsches-Reich
 Alternate History Strategy TRPG
+
+## Phase 1 development foundation
+
+Run from the repository root with Python 3.12:
+
+```sh
+python -m unittest discover -s tests -v
+python -m frontend.app --seed 17 --turns 8
+```
+
+See [Phase 1 technical notes](docs/phase1.md) for retained code, provisional conventions, and limitations.

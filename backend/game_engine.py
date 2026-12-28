@@ -1,34 +1,123 @@
-import json
+"""Central transactional simulation coordinator."""
+from copy import deepcopy
 from pathlib import Path
+import hashlib
+import json
+import os
+import random
+import tempfile
+
+from .content import DATA_DIR, load_data, read_json, validate_content
+from .state_utils import number, validate_state
+from .policy_engine import run_policy, tick_policies
+from .event import select_events, apply_event_effects, tick_events
+from .economy import cal_budget
+
+SAVE_VERSION = 1
 
 
+def load_initial_state(data_dir=DATA_DIR):
+    return load_data("initial_stats.json", data_dir)
 
-# 프로젝트의 최상위 폴더 경로
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-# 초기 국가 데이터 불러오기
-def load_initial_state():
-    file_path = BASE_DIR / "data" / "initial_stats.json"
-
-    with open(file_path, "r", encoding="utf-8") as filename:
-        state = json.load(filename)
-
-    return state
-
-state = load_initial_state()
 
 def next_turn(state):
-    state["game_date"]["quarter"] += 1
-    if state["game_date"]["quarter"] > 4:
-        state["game_date"]["quarter"] = 1
-        state["game_date"]["year"] += 1
+    date = state["game_date"]
+    date["quarter"] += 1
+    if date["quarter"] > 4:
+        date["quarter"] = 1
+        date["year"] += 1
 
-def save_game_state(state):
-    file_path = BASE_DIR / "data" / "save_game.json"
 
-    with open(file_path, "w", encoding="utf-8") as file:
-        json.dump(state, file, ensure_ascii=False, indent=4)
+def _digest(value):
+    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
 
-print(f'before: {state["game_date"]["year"]}, {state["game_date"]["quarter"]}')
-next_turn(state)
-print(f'after: {state["game_date"]["year"]}, {state["game_date"]["quarter"]}')
+
+class GameEngine:
+    def __init__(self, state=None, *, data_dir=DATA_DIR, seed=None):
+        self._state = deepcopy(load_initial_state(data_dir) if state is None else state)
+        if seed is not None:
+            self._state["seed"] = seed
+        validate_state(self._state)
+        self._policies = load_data("policies.json", data_dir)
+        self._events = load_data("events.json", data_dir)
+        self._rules = load_data("game_rules.json", data_dir)
+        validate_content(self._policies, self._events, self._state["national_stats"])
+        if number(self._rules["tax_scale"], "tax_scale") < 0:
+            raise ValueError("Negative tax scale")
+        self._validate_references(self._state)
+        self._content_digest = _digest([self._rules, self._policies, self._events])
+
+    def _validate_references(self, state):
+        if not set(state["active_events"]) <= set(self._events["ongoing_events"]):
+            raise ValueError("Unknown active event")
+        if not set(state["active_policies"]) <= set(self._policies):
+            raise ValueError("Unknown active policy")
+        for key, entry in state["active_policies"].items():
+            policy = self._policies[key]
+            if not policy["ongoing"] or entry["remaining_turns"] > policy["duration"] or entry["ongoing_cost"] != policy["ongoing_cost"]:
+                raise ValueError("Invalid active policy")
+        for key, entry in state["active_events"].items():
+            if entry["remaining_turns"] > self._events["ongoing_events"][key]["duration"]:
+                raise ValueError("Invalid active event")
+
+    @property
+    def state(self):
+        return deepcopy(self._state)
+
+    def enact_policy(self, policy_id):
+        candidate = self.state
+        if not run_policy(candidate, policy_id, self._policies[policy_id]):
+            return False
+        candidate["history"].append({"type": "policy", "date": deepcopy(candidate["game_date"]), "id": policy_id})
+        validate_state(candidate)
+        self._state = candidate
+        return True
+
+    def advance_turn(self):
+        candidate = self.state
+        date = deepcopy(candidate["game_date"])
+        before_stats = deepcopy(candidate["national_stats"])
+        rng = random.Random(f'{candidate["seed"]}:{candidate["turn_index"]}')
+        quarterly, ongoing, started = select_events(candidate, self._events, rng)
+        apply_event_effects(candidate, quarterly, ongoing)
+        ledger = cal_budget(candidate, ongoing, quarterly, self._rules["tax_scale"])
+        expired_policies = tick_policies(candidate)
+        expired_events = tick_events(candidate)
+        next_turn(candidate)
+        candidate["turn_index"] += 1
+        report = {
+            "type": "turn", "date": date, "next_date": deepcopy(candidate["game_date"]),
+            "quarterly_events": list(quarterly), "active_events": list(ongoing),
+            "started_events": started, "expired_events": expired_events,
+            "expired_policies": expired_policies, "budget": ledger,
+            "stat_changes": {name: value - before_stats[name] for name, value in candidate["national_stats"].items()},
+        }
+        candidate["history"].append(report)
+        validate_state(candidate)
+        self._state = candidate
+        return deepcopy(report)
+
+    def save(self, path):
+        payload = {"version": SAVE_VERSION, "content_digest": self._content_digest, "state": self.state}
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = None
+        try:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
+                temp = Path(file.name)
+                json.dump(payload, file, ensure_ascii=False, indent=2, allow_nan=False)
+            os.replace(temp, path)
+        finally:
+            if temp is not None and temp.exists():
+                temp.unlink()
+
+    @classmethod
+    def load(cls, path, *, data_dir=DATA_DIR):
+        payload = read_json(path)
+        if payload["version"] != SAVE_VERSION:
+            raise ValueError("Unsupported save version")
+        engine = cls(payload["state"], data_dir=data_dir)
+        if payload["content_digest"] != engine._content_digest:
+            raise ValueError("Save content differs from current game data")
+        return engine

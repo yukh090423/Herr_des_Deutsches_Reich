@@ -1,56 +1,46 @@
-def check_condition(state, stat_name, minpoint):
-    if state["national_stats"][stat_name] >= minpoint:
-        return True
-    else:
-        return False
+"""Policy eligibility, cost calculation and lifecycle."""
+from .content import load_data, DATA_DIR
+from .state_utils import check_condition, apply_effects
+
 
 def check_policy_requirements(state, policy):
-    for stat_name, minpoint in policy["requirements"].items():
-        if check_condition(state, stat_name, minpoint) == False:
-            return False
-        else:
-            pass
-    return True
+    return all(check_condition(state, name, minimum)
+               for name, minimum in policy["requirements"].items())
+
 
 def cal_cost(state, policy):
-    req_cost = policy["base_cost"]
-    price_index = state["economy"]["price_index"]
-    act_cost = req_cost * price_index / 100
-    return act_cost
+    return policy["base_cost"] * state["economy"]["price_index"] / 100
 
-def check_policy(state, policy):
-    if check_policy_requirements(state, policy) == True:
-        if cal_cost(state, policy) <= state["finance"]["budget"]:
-            return True
-        else:
-            return False
-    else:
-        return False
+
+def check_policy(state, policy, policy_id=None):
+    return (policy_id not in state["active_policies"]
+            and check_policy_requirements(state, policy)
+            and cal_cost(state, policy) <= state["finance"]["budget"])
+
 
 def run_policy(state, policy_id, policy):
-    if check_policy(state, policy) == True:
-        state["finance"]["budget"] -= cal_cost(state, policy)
-        from state_utils import stats_change
-        for stat_name, deltapoint in policy["effects"].items():
-            stats_change(state, stat_name, deltapoint)
-        if policy["ongoing"] == True:
-            state["active_policies"][policy_id] = {
-                "remaining_turns": policy["duration"]
-            }
-        return True
-    else:
+    if not check_policy(state, policy, policy_id):
         return False
+    apply_effects(state, policy["effects"])
+    state["finance"]["budget"] -= cal_cost(state, policy)
+    if policy["ongoing"]:
+        state["active_policies"][policy_id] = {
+            "remaining_turns": policy["duration"],
+            "ongoing_cost": policy["ongoing_cost"],
+        }
+    return True
 
-from pathlib import Path
-import json
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+def tick_policies(state):
+    expired = []
+    for key, entry in sorted(state["active_policies"].items()):
+        entry["remaining_turns"] -= 1
+        if entry["remaining_turns"] == 0:
+            expired.append(key)
+    for key in expired:
+        del state["active_policies"][key]
+    return expired
 
-def load_policies():
-    file_path = BASE_DIR / "data" / "policies.json"
 
-    with open(file_path, "r", encoding="utf-8") as file:
-        policies = json.load(file)
-
-    return policies
-
+def load_policies(data_dir=DATA_DIR):
+    return load_data("policies.json", data_dir)

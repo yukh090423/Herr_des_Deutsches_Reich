@@ -52,8 +52,16 @@ def policy_blockers(state, policy_id, policies, model, *, requirement_status=Non
     last = state["policy_last_enacted"].get(policy_id)
     turn = state["turn_index"]
     result = []
-    if kind == "one_time" and last is not None:
+    if turn < policy.get("available_from_turn", 0):
+        result.append("not_yet_available")
+    end = policy.get("available_until_turn")
+    if end is not None and turn > end:
+        result.append("window_closed")
+    if (kind == "one_time" or policy.get("once_per_game", False)) and last is not None:
         result.append("already_enacted")
+    for prerequisite in policy.get("prerequisite_policies", []):
+        if prerequisite not in state["policy_last_enacted"]:
+            result.append("prerequisite:" + prerequisite)
     if kind == "repeat" and last is not None and turn - last < policy.get("cooldown_turns", 2):
         result.append("cooldown")
     if policy_id in state["active_policies"]:

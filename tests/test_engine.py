@@ -475,7 +475,8 @@ class EngineTests(unittest.TestCase):
         self.assertAlmostEqual(game.state["metrics"]["production_efficiency_pct"], before["production_efficiency_pct"] + 5)
         self.assertAlmostEqual(game.state["metrics"]["administrative_capacity_pct"], before["administrative_capacity_pct"] + 5)
         self.assertEqual(game.state["pending_policies"], {})
-        self.assertTrue(game.policy_catalog["domestic_resources"]["available"] or "budget" in game.policy_catalog["domestic_resources"]["blockers"])
+        self.assertIn("already_enacted", game.policy_catalog["domestic_resources"]["blockers"])
+        self.assertIn("window_closed", game.policy_catalog["domestic_resources"]["blockers"])
 
     def test_overlay_clipping_does_not_lose_base(self):
         self.write("policies.json", load_data("policies.json"))
@@ -596,12 +597,89 @@ class EngineTests(unittest.TestCase):
         self.assertTrue(game.policy_catalog["domestic_resources"]["available"])
         self.assertTrue(game.stop_policy("resource_import_agreement"))
         self.assertFalse(game.policy_catalog["domestic_resources"]["available"])
+        self.assertFalse(game.enact_policy("resource_import_agreement"))
+        self.assertIn("already_enacted", game.policy_catalog["resource_import_agreement"]["blockers"])
+        # A separate playthrough can enact the delayed policy while the overlay is active.
+        game = self.engine()
         self.assertTrue(game.enact_policy("resource_import_agreement"))
         self.assertTrue(game.enact_policy("domestic_resources"))
         self.assertTrue(game.stop_policy("resource_import_agreement"))
         for _ in range(3):
             game.advance_turn()
         self.assertEqual(game.effective_metrics["resource_supply_pct"], 52)
+
+    def test_initial_policy_window_boundaries_and_one_use(self):
+        game = self.common_game()
+        for key, policy in game.policy_catalog.items():
+            self.assertTrue(policy["once_per_game"], key)
+            self.assertEqual(policy["available_from_turn"], 0)
+            self.assertEqual(policy["available_until_turn"], 3)
+        self.assertTrue(game.enact_policy("public_consultation"))
+        for _ in range(3):
+            game.advance_turn()
+        self.assertEqual(game.state["game_date"], {"year": 1935, "quarter": 2})
+        self.assertFalse(game.enact_policy("public_consultation"))
+        self.assertTrue(game.enact_policy("education_reform"))
+        self.assertTrue(game.enact_policy("austerity"))
+        game.advance_turn()
+        self.assertEqual(game.state["game_date"], {"year": 1935, "quarter": 3})
+        before = game.state
+        self.assertFalse(game.enact_policy("transitional_government_declaration"))
+        self.assertEqual(game.state, before)
+        self.assertTrue(all("window_closed" in x["blockers"] for x in game.policy_catalog.values()))
+        self.assertIn("austerity", game.state["active_policies"])
+        self.assertTrue(game.stop_policy("austerity"))
+        self.assertFalse(game.enact_policy("austerity"))
+        for _ in range(3):
+            report = game.advance_turn()
+        self.assertEqual(report["completed_policies"], ["education_reform"])
+        self.assertFalse(game.enact_policy("education_reform"))
+
+    def test_once_per_game_survives_stop_completion_and_reload(self):
+        game = self.common_game()
+        self.assertTrue(game.enact_policy("resource_import_agreement"))
+        self.assertTrue(game.stop_policy("resource_import_agreement"))
+        self.assertTrue(game.enact_policy("domestic_resources"))
+        for _ in range(3):
+            game.advance_turn()
+        self.assertNotIn("domestic_resources", game.state["pending_policies"])
+        path = self.data / "save.json"
+        game.save(path)
+        game = GameEngine.load(path, data_dir=self.data)
+        for key in ("resource_import_agreement", "domestic_resources"):
+            self.assertIn("already_enacted", game.policy_catalog[key]["blockers"])
+            before = game.state
+            self.assertFalse(game.enact_policy(key))
+            self.assertEqual(game.state, before)
+
+    def test_followup_policy_prerequisite_and_start(self):
+        first = dict(POLICY, type="one_time", available_until_turn=0)
+        followup = dict(POLICY, type="one_time", available_from_turn=1,
+                        prerequisite_policies=["first"])
+        self.write("policies.json", {"first": first, "followup": followup})
+        game = self.engine()
+        self.assertIn("not_yet_available", game.policy_catalog["followup"]["blockers"])
+        self.assertIn("prerequisite:first", game.policy_catalog["followup"]["blockers"])
+        self.assertTrue(game.enact_policy("first"))
+        self.assertTrue(game.policy_catalog["followup"]["prerequisite_status"]["first"])
+        self.assertFalse(game.enact_policy("followup"))
+        game.advance_turn()
+        self.assertTrue(game.enact_policy("followup"))
+        self.assertFalse(game.enact_policy("followup"))
+
+    def test_invalid_window_and_prerequisites(self):
+        for changes in ({"once_per_game": 1}, {"available_from_turn": -1},
+                        {"available_from_turn": 2, "available_until_turn": 1},
+                        {"available_until_turn": True}, {"prerequisite_policies": ["missing"]},
+                        {"prerequisite_policies": ["test"]}):
+            with self.subTest(changes=changes):
+                self.write("policies.json", {"test": dict(POLICY, **changes)})
+                with self.assertRaises(ValueError):
+                    self.engine()
+        self.write("policies.json", {"a": dict(POLICY, prerequisite_policies=["b"]),
+                                     "b": dict(POLICY, prerequisite_policies=["a"])})
+        with self.assertRaises(ValueError):
+            self.engine()
 
     def test_prototype_save_matches_initial_state(self):
         from backend.content import DATA_DIR

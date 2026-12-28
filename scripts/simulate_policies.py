@@ -7,10 +7,11 @@ PLANS = {
     "cash_reserve": {},
     "fiscal": {0: ["tax_reform", "austerity", "defense_budget_review"]},
     "industry": {0: ["industrial_development", "industrial_modernization", "resource_import_agreement"],
-                 3: ["domestic_resources"], 6: ["industrial_development"], 8: ["industrial_modernization"]},
+                 3: ["domestic_resources"]},
     "employment_and_welfare": {0: ["employment_plan", "living_stability_plan", "social_security"],
-                               2: ["employment_plan"], 4: ["social_integration"], 6: ["employment_plan"]},
-    "long_term": {0: ["domestic_resources", "education_reform"], 4: ["industrial_modernization"], 8: ["education_reform"]},
+                               2: ["social_integration"], 3: ["public_consultation"]},
+    "long_term": {0: ["domestic_resources", "education_reform"], 3: ["industrial_modernization"]},
+    "fiscal_first_sweep": {},
 }
 
 
@@ -19,8 +20,25 @@ def simulate(strategy, seed, turns=12):
     applied, skipped, events, stopped = [], [], [], []
     minimum = game.state["finance"]["budget"]
     for turn in range(turns):
-        for key in PLANS[strategy].get(turn, []):
-            (applied if game.enact_policy(key) else skipped).append(key)
+        if strategy == "fiscal_first_sweep" and turn < 4:
+            # Try the revenue/cost-reduction policies first, then cheapest available
+            # policies. Reevaluate the catalog after every purchase.
+            priority = ["tax_reform", "austerity", "defense_budget_review"]
+            if turn == 0:
+                for key in priority:
+                    (applied if game.enact_policy(key) else skipped).append(key)
+            while True:
+                choices = [(p["cost"], key) for key, p in game.policy_catalog.items()
+                           if p["available"]]
+                if not choices:
+                    break
+                key = min(choices)[1]
+                if not game.enact_policy(key):
+                    raise RuntimeError("Catalog eligibility disagrees with enactment")
+                applied.append(key)
+        else:
+            for key in PLANS[strategy].get(turn, []):
+                (applied if game.enact_policy(key) else skipped).append(key)
         minimum = min(minimum, game.state["finance"]["budget"])
         report = game.advance_turn()
         minimum = min(minimum, game.state["finance"]["budget"])

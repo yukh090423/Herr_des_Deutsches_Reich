@@ -60,9 +60,30 @@ def validate_content(policies, events, model):
             if kind != "active":
                 raise ValueError(f"Only active policies may have a duration: {key}")
             _duration(policy["duration_turns"])
+        once = policy.get("once_per_game", False)
+        if type(once) is not bool:
+            raise ValueError(f"Invalid once-per-game flag: {key}")
+        first = policy.get("available_from_turn", 0)
+        last = policy.get("available_until_turn")
+        if type(first) is not int or first < 0 or (
+                last is not None and (type(last) is not int or last < first)):
+            raise ValueError(f"Invalid policy availability window: {key}")
+        required = policy.get("prerequisite_policies", [])
+        if (not isinstance(required, list) or any(
+                not isinstance(x, str) or x == key or x not in policies for x in required)
+                or len(set(required)) != len(required)):
+            raise ValueError(f"Invalid policy prerequisites: {key}")
         excluded = policy.get("excludes", [])
         if not isinstance(excluded, list) or any(not isinstance(x, str) or x == key or x not in policies for x in excluded):
             raise ValueError(f"Invalid policy exclusions: {key}")
+    # Reject dependency cycles at content load, not during a playthrough.
+    unresolved = {key: set(p.get("prerequisite_policies", [])) for key, p in policies.items()}
+    while unresolved:
+        ready = {key for key, dependencies in unresolved.items() if not dependencies}
+        if not ready:
+            raise ValueError("Cyclic policy prerequisites")
+        unresolved = {key: dependencies - ready for key, dependencies in unresolved.items()
+                      if key not in ready}
     if set(events) != {"quarterly_events", "ongoing_events"}:
         raise ValueError("Invalid event groups")
     if set(events["quarterly_events"]) & set(events["ongoing_events"]):

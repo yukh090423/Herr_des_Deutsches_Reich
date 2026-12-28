@@ -111,6 +111,9 @@ class GameEngine:
                                       requirement_status=status)
             result[key] = {**deepcopy(policy), "cost": cal_cost(self._state, policy),
                            "requirement_status": status,
+                           "prerequisite_status": {
+                               required: required in self._state["policy_last_enacted"]
+                               for required in policy.get("prerequisite_policies", [])},
                            "available": not reasons, "blockers": reasons,
                            "active": key in self._state["active_policies"],
                            "pending": key in self._state["pending_policies"]}

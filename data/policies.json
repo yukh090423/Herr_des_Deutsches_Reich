@@ -2,7 +2,7 @@
   "employment_plan": {
     "name": "국가 고용계획",
     "category": "economy",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 80,
     "requirements": {
       "administrative_capacity_pct": 30
@@ -14,7 +14,10 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "tax_reform": {
     "name": "조세제도 개편",
@@ -31,7 +34,11 @@
     "fiscal_effects": {
       "revenue": 40
     },
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "austerity": {
     "name": "긴축재정",
@@ -46,12 +53,16 @@
     "fiscal_effects": {
       "expenditure": -50
     },
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "currency_stabilization": {
     "name": "통화 안정화 계획",
     "category": "economy",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 45,
     "requirements": {
       "administrative_capacity_pct": 40
@@ -63,12 +74,15 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "industrial_development": {
     "name": "국가 산업개발계획",
     "category": "industry",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 120,
     "requirements": {
       "production_capacity_index": 35,
@@ -80,12 +94,15 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "industrial_modernization": {
     "name": "산업 현대화",
     "category": "industry",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 90,
     "requirements": {
       "production_capacity_index": 50,
@@ -97,7 +114,10 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "resource_import_agreement": {
     "name": "원자재 수입 협정",
@@ -112,7 +132,11 @@
     },
     "ongoing_cost": 15,
     "fiscal_effects": {},
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "domestic_resources": {
     "name": "국내 자원 개발",
@@ -129,12 +153,16 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "delay_turns": 3
+    "delay_turns": 3,
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "living_stability_plan": {
     "name": "국민생활 안정계획",
     "category": "society",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 60,
     "requirements": {
       "administrative_capacity_pct": 25
@@ -145,7 +173,10 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "education_reform": {
     "name": "국가교육 개혁",
@@ -162,12 +193,16 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "delay_turns": 4
+    "delay_turns": 4,
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "social_integration": {
     "name": "사회 통합 프로그램",
     "category": "society",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 40,
     "requirements": {},
     "effects": {
@@ -176,7 +211,10 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "social_security": {
     "name": "사회보장 확대",
@@ -192,7 +230,11 @@
     },
     "ongoing_cost": 20,
     "fiscal_effects": {},
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "transitional_government_declaration": {
     "name": "과도정부 출범 선언",
@@ -205,12 +247,16 @@
     },
     "ongoing_cost": 0,
     "fiscal_effects": {},
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "administrative_reform": {
     "name": "행정체계 개편",
     "category": "government",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 75,
     "requirements": {},
     "effects": {
@@ -219,12 +265,15 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "public_consultation": {
     "name": "국민 의견 수렴",
     "category": "government",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 20,
     "requirements": {},
     "effects": {
@@ -233,12 +282,15 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "public_audit": {
     "name": "국가회계 감사",
     "category": "government",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 25,
     "requirements": {
       "administrative_capacity_pct": 30
@@ -250,7 +302,10 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "international_trust_declaration": {
     "name": "대외 신뢰 회복 선언",
@@ -263,7 +318,11 @@
     },
     "ongoing_cost": 0,
     "fiscal_effects": {},
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "diplomatic_delegation": {
     "name": "외교사절단 확대",
@@ -278,12 +337,16 @@
     },
     "ongoing_cost": 5,
     "fiscal_effects": {},
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "international_economic_conference": {
     "name": "국제경제회의 개최",
     "category": "diplomacy",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 50,
     "requirements": {
       "diplomacy": 400,
@@ -295,12 +358,15 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "trade_normalization": {
     "name": "무역관계 정상화",
     "category": "diplomacy",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 45,
     "requirements": {
       "international_trust_pct": 30
@@ -312,12 +378,15 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "defense_administration": {
     "name": "국방행정 재정비",
     "category": "defense",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 45,
     "requirements": {
       "administrative_capacity_pct": 30
@@ -328,7 +397,10 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "defense_budget_review": {
     "name": "국방재정 재검토",
@@ -343,7 +415,11 @@
     "fiscal_effects": {
       "expenditure": -25
     },
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "civil_emergency_response": {
     "name": "국가 비상대응체계",
@@ -359,12 +435,16 @@
     },
     "ongoing_cost": 5,
     "fiscal_effects": {},
-    "excludes": []
+    "excludes": [],
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   },
   "civilian_industry_conversion": {
     "name": "민간 산업 전환 지원",
     "category": "defense",
-    "type": "repeat",
+    "type": "one_time",
     "base_cost": 60,
     "requirements": {
       "production_capacity_index": 40
@@ -376,6 +456,9 @@
     "ongoing_cost": 0,
     "fiscal_effects": {},
     "excludes": [],
-    "cooldown_turns": 2
+    "once_per_game": true,
+    "available_from_turn": 0,
+    "available_until_turn": 3,
+    "prerequisite_policies": []
   }
 }

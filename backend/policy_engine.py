@@ -1,45 +1,136 @@
-"""Policy eligibility, cost calculation and lifecycle."""
+"""Data-driven lifecycle, requirements and reversible policy overlays."""
+from copy import deepcopy
+from math import fsum
 from .content import load_data, DATA_DIR
-from .state_utils import check_condition, apply_effects
+from .state_utils import check_condition, apply_effects, number
+
+FISCAL_KEYS = ("revenue", "expenditure")
 
 
-def check_policy_requirements(state, policy, model):
-    return all(check_condition(state, name, minimum, model)
-               for name, minimum in policy["requirements"].items())
+def combine_effects(items):
+    totals = {}
+    for effects in items:
+        for key, delta in effects.items():
+            totals.setdefault(key, []).append(delta)
+    return {key: fsum(values) for key, values in sorted(totals.items())}
+
+
+def effective_state(state, policies, model):
+    """A disposable view. Base metrics and permanent fiscal effects stay canonical."""
+    result = deepcopy(state)
+    active = [policies[key] for key in sorted(state["active_policies"])]
+    if active:
+        apply_effects(result, combine_effects(p["effects"] for p in active), model)
+        for field in FISCAL_KEYS:
+            result["finance"]["policy_fiscal_deltas"][field] += fsum(
+                p.get("fiscal_effects", {}).get(field, 0) for p in active)
+    return result
 
 
 def cal_cost(state, policy):
-    return policy["base_cost"] * state["economy"]["price_index"] / 100
+    return number(policy["base_cost"] * state["economy"]["price_index"] / 100, "policy cost")
 
 
-def check_policy(state, policy, model, policy_id=None):
-    return (policy_id not in state["active_policies"]
-            and check_policy_requirements(state, policy, model)
-            and cal_cost(state, policy) <= state["finance"]["budget"])
+def _occupied(state, key, policies):
+    return key in state["active_policies"] or key in state["pending_policies"] or (
+        key in state["policy_last_enacted"] and policies[key]["type"] != "active")
 
 
-def run_policy(state, policy_id, policy, model):
-    if not check_policy(state, policy, model, policy_id):
+def policy_blockers(state, policy_id, policies, model):
+    policy = policies[policy_id]
+    kind = policy["type"]
+    last = state["policy_last_enacted"].get(policy_id)
+    turn = state["turn_index"]
+    result = []
+    if kind == "one_time" and last is not None:
+        result.append("already_enacted")
+    if kind == "repeat" and last is not None and turn - last < policy.get("cooldown_turns", 2):
+        result.append("cooldown")
+    if policy_id in state["active_policies"]:
+        result.append("already_active")
+    if policy_id in state["pending_policies"]:
+        result.append("already_pending")
+    for key, other in sorted(policies.items()):
+        if key != policy_id and _occupied(state, key, policies) and (
+            key in policy.get("excludes", []) or policy_id in other.get("excludes", [])):
+            result.append("excluded:" + key)
+    view = effective_state(state, policies, model)
+    if not all(check_condition(view, name, minimum, model)
+               for name, minimum in policy["requirements"].items()):
+        result.append("requirements")
+    if cal_cost(state, policy) > state["finance"]["budget"]:
+        result.append("budget")
+    return result
+
+
+def apply_permanent(state, effects, fiscal_effects, model):
+    apply_effects(state, effects, model)
+    for field, delta in fiscal_effects.items():
+        state["finance"]["policy_fiscal_deltas"][field] = number(
+            state["finance"]["policy_fiscal_deltas"][field] + delta, field)
+
+
+def run_policy(state, policy_id, policies, model):
+    if policy_blockers(state, policy_id, policies, model):
         return False
-    apply_effects(state, policy["effects"], model)
-    state["finance"]["budget"] -= cal_cost(state, policy)
-    if policy["ongoing"]:
+    policy = policies[policy_id]
+    kind = policy["type"]
+    cost = cal_cost(state, policy)
+    turn = state["turn_index"]
+    state["finance"]["budget"] -= cost
+    state["policy_last_enacted"][policy_id] = turn
+    if kind == "active":
         state["active_policies"][policy_id] = {
-            "remaining_turns": policy["duration"],
-            "ongoing_cost": policy["ongoing_cost"],
-        }
+            "started_turn": turn, "ongoing_cost": policy["ongoing_cost"]}
+        if "duration_turns" in policy:
+            state["active_policies"][policy_id]["expires_turn"] = turn + policy["duration_turns"]
+    elif kind == "delayed":
+        state["pending_policies"][policy_id] = {"due_turn": turn + policy["delay_turns"]}
+    else:
+        apply_permanent(state, policy["effects"], policy.get("fiscal_effects", {}), model)
     return True
 
 
-def tick_policies(state):
-    expired = []
-    for key, entry in sorted(state["active_policies"].items()):
-        entry["remaining_turns"] -= 1
-        if entry["remaining_turns"] == 0:
-            expired.append(key)
+def stop_policy(state, policy_id):
+    if policy_id not in state["active_policies"]:
+        return False
+    del state["active_policies"][policy_id]
+    return True
+
+
+def stop_unaffordable(state):
+    """Reserve upkeep from opening discretionary cash, oldest policy first."""
+    available = max(0, state["finance"]["budget"])
+    stopped = []
+    for key, entry in sorted(state["active_policies"].items(),
+                             key=lambda pair: (pair[1]["started_turn"], pair[0])):
+        cost = entry["ongoing_cost"]
+        if cost <= available:
+            available -= cost
+        else:
+            stopped.append(key)
+    for key in stopped:
+        stop_policy(state, key)
+    return stopped
+
+
+def process_policy_boundary(state, policies, model):
+    """Complete delayed effects and end finite active policies at the new turn."""
+    turn = state["turn_index"]
+    expired = [key for key, entry in sorted(state["active_policies"].items())
+               if entry.get("expires_turn", float("inf")) <= turn]
     for key in expired:
-        del state["active_policies"][key]
-    return expired
+        stop_policy(state, key)
+    completed = [key for key, entry in sorted(state["pending_policies"].items())
+                 if entry["due_turn"] <= turn]
+    if completed:
+        apply_permanent(state,
+                        combine_effects(policies[key]["effects"] for key in completed),
+                        combine_effects(policies[key].get("fiscal_effects", {}) for key in completed),
+                        model)
+        for key in completed:
+            del state["pending_policies"][key]
+    return expired, completed
 
 
 def load_policies(data_dir=DATA_DIR):

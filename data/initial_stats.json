@@ -5,7 +5,11 @@
   },
   "player_country": "DEU",
   "finance": {
-    "budget": 300
+    "budget": 300,
+    "policy_fiscal_deltas": {
+      "revenue": 0,
+      "expenditure": 0
+    }
   },
   "economy": {
     "price_index": 100,
@@ -57,5 +61,7 @@
   },
   "military": {
     "organization_name": "Reichswehr"
-  }
+  },
+  "policy_last_enacted": {},
+  "pending_policies": {}
 }

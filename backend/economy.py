@@ -20,12 +20,14 @@ def nominal_gdp(state):
 
 
 def ordinary_revenue(state, rules):
-    return (rules["annual_ordinary_revenue"] / QUARTERS_PER_YEAR
-            * nominal_gdp(state) / rules["reference_annual_nominal_gdp"])
+    return max(0, rules["annual_ordinary_revenue"] / QUARTERS_PER_YEAR
+               * nominal_gdp(state) / rules["reference_annual_nominal_gdp"]
+               + state["finance"]["policy_fiscal_deltas"]["revenue"])
 
 
-def ordinary_expenditure(rules):
-    return rules["annual_ordinary_expenditure"] / QUARTERS_PER_YEAR
+def ordinary_expenditure(state, rules):
+    return max(0, rules["annual_ordinary_expenditure"] / QUARTERS_PER_YEAR
+               + state["finance"]["policy_fiscal_deltas"]["expenditure"])
 
 
 def cal_ongoing_expenditure(state):
@@ -40,7 +42,7 @@ def cal_event_expenditure(ongoing_events, quarterly_events):
 
 def cal_budget(state, ongoing_events, quarterly_events, rules):
     income = ordinary_revenue(state, rules)
-    expenditure = ordinary_expenditure(rules)
+    expenditure = ordinary_expenditure(state, rules)
     upkeep = cal_ongoing_expenditure(state)
     event_delta = -cal_event_expenditure(ongoing_events, quarterly_events)
     before = state["finance"]["budget"]
@@ -53,6 +55,7 @@ def cal_budget(state, ongoing_events, quarterly_events, rules):
             "quarter_nominal_gdp": annual_nominal / QUARTERS_PER_YEAR,
             "ordinary_revenue": income, "ordinary_expenditure": expenditure,
             "ordinary_balance": ordinary_balance, "policy_upkeep": upkeep,
+            "policy_fiscal_deltas": dict(state["finance"]["policy_fiscal_deltas"]),
             "event_delta": event_delta, "after": state["finance"]["budget"]}
 
 

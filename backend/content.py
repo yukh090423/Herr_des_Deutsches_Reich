@@ -38,12 +38,26 @@ def validate_content(policies, events, model):
             raise ValueError(f"Negative policy cost: {key}")
         _stat_map(policy["requirements"], model.index_names)
         _stat_map(policy["effects"], model.metric_names)
-        if type(policy["ongoing"]) is not bool:
-            raise ValueError(f"Invalid ongoing flag: {key}")
-        if policy["ongoing"]:
-            _duration(policy["duration"])
-            if number(policy["ongoing_cost"], key) < 0:
-                raise ValueError(f"Negative ongoing cost: {key}")
+        kind = policy["type"]
+        if kind not in ("one_time", "repeat", "active", "delayed"):
+            raise ValueError(f"Invalid policy type: {key}")
+        if not isinstance(policy["name"], str) or not policy["name"] or not isinstance(policy["category"], str):
+            raise ValueError(f"Invalid policy metadata: {key}")
+        upkeep = number(policy["ongoing_cost"], key)
+        if upkeep < 0 or (kind != "active" and upkeep != 0):
+            raise ValueError(f"Invalid policy upkeep: {key}")
+        _stat_map(policy.get("fiscal_effects", {}), {"revenue", "expenditure"})
+        if kind == "repeat":
+            _duration(policy.get("cooldown_turns", 2))
+        if kind == "delayed":
+            _duration(policy["delay_turns"])
+        if "duration_turns" in policy:
+            if kind != "active":
+                raise ValueError(f"Only active policies may have a duration: {key}")
+            _duration(policy["duration_turns"])
+        excluded = policy.get("excludes", [])
+        if not isinstance(excluded, list) or any(not isinstance(x, str) or x == key or x not in policies for x in excluded):
+            raise ValueError(f"Invalid policy exclusions: {key}")
     if set(events) != {"quarterly_events", "ongoing_events"}:
         raise ValueError("Invalid event groups")
     if set(events["quarterly_events"]) & set(events["ongoing_events"]):

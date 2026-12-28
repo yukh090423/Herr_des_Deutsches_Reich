@@ -1,1 +1,342 @@
-{}
+{
+  "employment_plan": {
+    "name": "국가 고용계획",
+    "category": "economy",
+    "type": "repeat",
+    "base_cost": 80,
+    "requirements": {},
+    "effects": {
+      "unemployment_rate_pct": -2,
+      "debt_to_gdp_pct": 0.5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "tax_reform": {
+    "name": "조세제도 개편",
+    "category": "economy",
+    "type": "one_time",
+    "base_cost": 35,
+    "requirements": {},
+    "effects": {
+      "political_support_pct": -5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {
+      "revenue": 40
+    },
+    "excludes": []
+  },
+  "austerity": {
+    "name": "긴축재정",
+    "category": "economy",
+    "type": "active",
+    "base_cost": 15,
+    "requirements": {},
+    "effects": {
+      "living_stability_pct": -5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {
+      "expenditure": -50
+    },
+    "excludes": []
+  },
+  "currency_stabilization": {
+    "name": "통화 안정화 계획",
+    "category": "economy",
+    "type": "repeat",
+    "base_cost": 45,
+    "requirements": {},
+    "effects": {
+      "inflation_rate_pct": -1,
+      "real_gdp_million_rm": -400
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "industrial_development": {
+    "name": "국가 산업개발계획",
+    "category": "industry",
+    "type": "repeat",
+    "base_cost": 120,
+    "requirements": {},
+    "effects": {
+      "production_capacity_index": 10
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "industrial_modernization": {
+    "name": "산업 현대화",
+    "category": "industry",
+    "type": "repeat",
+    "base_cost": 90,
+    "requirements": {},
+    "effects": {
+      "production_efficiency_pct": 8
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "resource_import_agreement": {
+    "name": "원자재 수입 협정",
+    "category": "industry",
+    "type": "active",
+    "base_cost": 40,
+    "requirements": {},
+    "effects": {
+      "resource_supply_pct": 10
+    },
+    "ongoing_cost": 15,
+    "fiscal_effects": {},
+    "excludes": []
+  },
+  "domestic_resources": {
+    "name": "국내 자원 개발",
+    "category": "industry",
+    "type": "delayed",
+    "base_cost": 110,
+    "requirements": {},
+    "effects": {
+      "resource_supply_pct": 12
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "delay_turns": 3
+  },
+  "living_stability_plan": {
+    "name": "국민생활 안정계획",
+    "category": "society",
+    "type": "repeat",
+    "base_cost": 60,
+    "requirements": {},
+    "effects": {
+      "living_stability_pct": 8
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "education_reform": {
+    "name": "국가교육 개혁",
+    "category": "society",
+    "type": "delayed",
+    "base_cost": 100,
+    "requirements": {},
+    "effects": {
+      "production_efficiency_pct": 5,
+      "administrative_capacity_pct": 5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "delay_turns": 4
+  },
+  "social_integration": {
+    "name": "사회 통합 프로그램",
+    "category": "society",
+    "type": "repeat",
+    "base_cost": 40,
+    "requirements": {},
+    "effects": {
+      "social_cohesion_pct": 8
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "social_security": {
+    "name": "사회보장 확대",
+    "category": "society",
+    "type": "active",
+    "base_cost": 55,
+    "requirements": {},
+    "effects": {
+      "living_stability_pct": 10
+    },
+    "ongoing_cost": 20,
+    "fiscal_effects": {},
+    "excludes": []
+  },
+  "transitional_government_declaration": {
+    "name": "과도정부 출범 선언",
+    "category": "government",
+    "type": "one_time",
+    "base_cost": 10,
+    "requirements": {},
+    "effects": {
+      "political_legitimacy_pct": 8
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": []
+  },
+  "administrative_reform": {
+    "name": "행정체계 개편",
+    "category": "government",
+    "type": "repeat",
+    "base_cost": 75,
+    "requirements": {},
+    "effects": {
+      "administrative_capacity_pct": 10
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "public_consultation": {
+    "name": "국민 의견 수렴",
+    "category": "government",
+    "type": "repeat",
+    "base_cost": 20,
+    "requirements": {},
+    "effects": {
+      "political_support_pct": 6
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "public_audit": {
+    "name": "국가회계 감사",
+    "category": "government",
+    "type": "repeat",
+    "base_cost": 25,
+    "requirements": {},
+    "effects": {
+      "public_trust_pct": 6,
+      "administrative_capacity_pct": -2
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "international_trust_declaration": {
+    "name": "대외 신뢰 회복 선언",
+    "category": "diplomacy",
+    "type": "one_time",
+    "base_cost": 10,
+    "requirements": {},
+    "effects": {
+      "international_trust_pct": 8
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": []
+  },
+  "diplomatic_delegation": {
+    "name": "외교사절단 확대",
+    "category": "diplomacy",
+    "type": "active",
+    "base_cost": 30,
+    "requirements": {},
+    "effects": {
+      "diplomatic_network_pct": 8
+    },
+    "ongoing_cost": 5,
+    "fiscal_effects": {},
+    "excludes": []
+  },
+  "international_economic_conference": {
+    "name": "국제경제회의 개최",
+    "category": "diplomacy",
+    "type": "repeat",
+    "base_cost": 50,
+    "requirements": {},
+    "effects": {
+      "international_influence_pct": 7
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "trade_normalization": {
+    "name": "무역관계 정상화",
+    "category": "diplomacy",
+    "type": "repeat",
+    "base_cost": 45,
+    "requirements": {},
+    "effects": {
+      "resource_supply_pct": 5,
+      "international_trust_pct": 5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "defense_administration": {
+    "name": "국방행정 재정비",
+    "category": "defense",
+    "type": "repeat",
+    "base_cost": 45,
+    "requirements": {},
+    "effects": {
+      "military_readiness_pct": 6
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  },
+  "defense_budget_review": {
+    "name": "국방재정 재검토",
+    "category": "defense",
+    "type": "active",
+    "base_cost": 15,
+    "requirements": {},
+    "effects": {
+      "military_readiness_pct": -5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {
+      "expenditure": -25
+    },
+    "excludes": []
+  },
+  "civil_emergency_response": {
+    "name": "국가 비상대응체계",
+    "category": "defense",
+    "type": "active",
+    "base_cost": 35,
+    "requirements": {},
+    "effects": {
+      "administrative_capacity_pct": 4,
+      "military_readiness_pct": 3
+    },
+    "ongoing_cost": 5,
+    "fiscal_effects": {},
+    "excludes": []
+  },
+  "civilian_industry_conversion": {
+    "name": "민간 산업 전환 지원",
+    "category": "defense",
+    "type": "repeat",
+    "base_cost": 60,
+    "requirements": {},
+    "effects": {
+      "production_capacity_index": 6,
+      "military_support_pct": -5
+    },
+    "ongoing_cost": 0,
+    "fiscal_effects": {},
+    "excludes": [],
+    "cooldown_turns": 2
+  }
+}

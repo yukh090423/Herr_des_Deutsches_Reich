@@ -33,6 +33,10 @@ def validate_state(state, model):
     model.validate_values(state["metrics"])
     finance = state["finance"]
     number(finance["budget"], "budget")
+    if set(finance["policy_fiscal_deltas"]) != {"revenue", "expenditure"}:
+        raise ValueError("Invalid permanent fiscal effects")
+    for key, value in finance["policy_fiscal_deltas"].items():
+        number(value, key)
     for name in ("price_index", "gdp_deflator"):
         if number(state["economy"][name], name) <= 0:
             raise ValueError(f"{name} must be positive")
@@ -40,14 +44,26 @@ def validate_state(state, model):
         raise ValueError("Inflation must be greater than -100 percent for positive prices")
     if "nominal_gdp" in state["economy"]:
         raise ValueError("Nominal GDP is derived, not saved")
-    for group in ("active_policies", "active_events"):
+    turn = state["turn_index"]
+    for group in ("active_policies", "pending_policies", "policy_last_enacted", "active_events"):
         if not isinstance(state[group], dict):
             raise ValueError(f"Invalid {group}")
-        for entry in state[group].values():
-            if type(entry["remaining_turns"]) is not int or entry["remaining_turns"] <= 0:
-                raise ValueError(f"Invalid duration in {group}")
-            if group == "active_policies" and number(entry["ongoing_cost"], "ongoing_cost") < 0:
-                raise ValueError("Negative ongoing cost")
+    for entry in state["active_events"].values():
+        if type(entry["remaining_turns"]) is not int or entry["remaining_turns"] <= 0:
+            raise ValueError("Invalid active event duration")
+    for value in state["policy_last_enacted"].values():
+        if type(value) is not int or not 0 <= value <= turn:
+            raise ValueError("Invalid policy enactment turn")
+    for entry in state["active_policies"].values():
+        if type(entry["started_turn"]) is not int or not 0 <= entry["started_turn"] <= turn:
+            raise ValueError("Invalid active policy start")
+        if number(entry["ongoing_cost"], "ongoing_cost") < 0:
+            raise ValueError("Negative ongoing cost")
+        if "expires_turn" in entry and (type(entry["expires_turn"]) is not int or entry["expires_turn"] <= turn):
+            raise ValueError("Invalid active policy expiry")
+    for entry in state["pending_policies"].values():
+        if type(entry["due_turn"]) is not int or entry["due_turn"] <= turn:
+            raise ValueError("Invalid pending policy deadline")
     if not isinstance(state["history"], list):
         raise ValueError("Invalid history")
     return state

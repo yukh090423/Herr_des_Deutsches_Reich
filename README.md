@@ -17,3 +17,5 @@ Metric model: see [native-unit metrics](docs/metrics.md).
 Interaction model: see [convergent metric propagation](docs/interactions.md).
 
 Initial scenario and fiscal ledger: see [1934 Q3 scenario](docs/scenario-1934.md).
+
+Common policies and lifecycle: see [policy content](docs/policies.md).

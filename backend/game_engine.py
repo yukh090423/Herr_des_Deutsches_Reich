@@ -9,13 +9,14 @@ import tempfile
 
 from .content import DATA_DIR, load_data, read_json, validate_content
 from .state_utils import number, validate_state
-from .policy_engine import run_policy, tick_policies
+from .policy_engine import (run_policy, stop_policy, stop_unaffordable, process_policy_boundary,
+                            effective_state, policy_blockers, cal_cost)
 from .event import select_events, apply_event_effects, tick_events
 from .economy import cal_budget, nominal_gdp, advance_price_levels, validate_fiscal_rules
 
 from .metrics import MetricModel
 
-SAVE_VERSION = 3
+SAVE_VERSION = 4
 
 
 def load_initial_state(data_dir=DATA_DIR):
@@ -50,17 +51,30 @@ class GameEngine:
         validate_content(self._policies, self._events, self._model)
         validate_fiscal_rules(self._rules["fiscal"])
         self._validate_references(self._state)
+        validate_state(self._effective(self._state), self._model)
         self._content_digest = _digest([self._rules, self._policies, self._events, self._metric_config, self._interaction_config])
 
     def _validate_references(self, state):
         if not set(state["active_events"]) <= set(self._events["ongoing_events"]):
             raise ValueError("Unknown active event")
-        if not set(state["active_policies"]) <= set(self._policies):
-            raise ValueError("Unknown active policy")
+        known = set(self._policies)
+        enacted = state["policy_last_enacted"]
+        if not set(enacted) <= known:
+            raise ValueError("Unknown enacted policy")
+        if set(state["active_policies"]) & set(state["pending_policies"]):
+            raise ValueError("Policy cannot be active and pending")
         for key, entry in state["active_policies"].items():
-            policy = self._policies[key]
-            if not policy["ongoing"] or entry["remaining_turns"] > policy["duration"] or entry["ongoing_cost"] != policy["ongoing_cost"]:
+            policy = self._policies.get(key)
+            if (policy is None or policy["type"] != "active" or enacted.get(key) != entry["started_turn"]
+                    or entry["ongoing_cost"] != policy["ongoing_cost"]):
                 raise ValueError("Invalid active policy")
+            expected = entry["started_turn"] + policy["duration_turns"] if "duration_turns" in policy else None
+            if entry.get("expires_turn") != expected:
+                raise ValueError("Invalid active expiry")
+        for key, entry in state["pending_policies"].items():
+            policy = self._policies.get(key)
+            if policy is None or policy["type"] != "delayed" or key not in enacted or entry["due_turn"] != enacted[key] + policy["delay_turns"]:
+                raise ValueError("Invalid pending policy")
         for key, entry in state["active_events"].items():
             if entry["remaining_turns"] > self._events["ongoing_events"][key]["duration"]:
                 raise ValueError("Invalid active event")
@@ -69,59 +83,105 @@ class GameEngine:
     def state(self):
         return deepcopy(self._state)
 
+    def _effective(self, state):
+        return effective_state(state, self._policies, self._model)
+
+    @property
+    def effective_metrics(self):
+        return self._effective(self._state)["metrics"]
+
     @property
     def national_stats(self):
-        return self._model.indices(self._state["metrics"])
+        return self._model.indices(self.effective_metrics)
 
     @property
     def metric_details(self):
-        return self._model.describe(self._state["metrics"])
+        return self._model.describe(self.effective_metrics)
 
     @property
     def annual_nominal_gdp(self):
-        return nominal_gdp(self._state)
+        return nominal_gdp(self._effective(self._state))
+
+    @property
+    def policy_catalog(self):
+        result = {}
+        for key, policy in sorted(self._policies.items()):
+            reasons = policy_blockers(self._state, key, self._policies, self._model)
+            result[key] = {**deepcopy(policy), "cost": cal_cost(self._state, policy),
+                           "available": not reasons, "blockers": reasons,
+                           "active": key in self._state["active_policies"],
+                           "pending": key in self._state["pending_policies"]}
+        return result
+
+    def _commit(self, state):
+        validate_state(state, self._model)
+        self._validate_references(state)
+        validate_state(self._effective(state), self._model)
+        self._state = state
 
     def enact_policy(self, policy_id):
         candidate = self.state
-        before = deepcopy(candidate["metrics"])
-        if not run_policy(candidate, policy_id, self._policies[policy_id], self._model):
+        before = self.effective_metrics
+        policy = self._policies[policy_id]
+        if not run_policy(candidate, policy_id, self._policies, self._model):
             return False
+        after = self._effective(candidate)["metrics"]
+        kind = policy["type"]
         candidate["history"].append({"type": "policy", "date": deepcopy(candidate["game_date"]), "id": policy_id,
-                                     "direct_metric_effects": deepcopy(self._policies[policy_id]["effects"]),
-                                     "metric_changes": {name: value - before[name] for name, value in candidate["metrics"].items()}})
-        validate_state(candidate, self._model)
-        self._state = candidate
+                                     "policy_type": kind,
+                                     "direct_metric_effects": deepcopy(policy["effects"]) if kind in ("repeat", "one_time") else {},
+                                     "temporary_metric_effects": deepcopy(policy["effects"]) if kind == "active" else {},
+                                     "scheduled_metric_effects": deepcopy(policy["effects"]) if kind == "delayed" else {},
+                                     "metric_changes": {name: value - before[name] for name, value in after.items()}})
+        self._commit(candidate)
+        return True
+
+    def stop_policy(self, policy_id):
+        candidate = self.state
+        before = self.effective_metrics
+        if not stop_policy(candidate, policy_id):
+            return False
+        after = self._effective(candidate)["metrics"]
+        candidate["history"].append({"type": "policy_stopped", "date": deepcopy(candidate["game_date"]),
+                                     "id": policy_id, "metric_changes": {name: value - before[name] for name, value in after.items()}})
+        self._commit(candidate)
         return True
 
     def advance_turn(self):
         candidate = self.state
         date = deepcopy(candidate["game_date"])
-        before_metrics = deepcopy(candidate["metrics"])
+        before_metrics = self.effective_metrics
         before_stats = self._model.indices(before_metrics)
+        stopped = stop_unaffordable(candidate)
         rng = random.Random(f'{candidate["seed"]}:{candidate["turn_index"]}')
-        quarterly, ongoing, started = select_events(candidate, self._events, rng, self._model)
+        selection = self._effective(candidate)
+        quarterly, ongoing, started = select_events(selection, self._events, rng, self._model)
+        candidate["active_events"] = selection["active_events"]
         direct = apply_event_effects(candidate, quarterly, ongoing, self._model)
-        after_stats = self._model.indices(candidate["metrics"])
-        ledger = cal_budget(candidate, ongoing, quarterly, self._rules["fiscal"])
-        # Settle using the opening price level; update prices for the next quarter.
-        factor = advance_price_levels(candidate)
+        settlement = self._effective(candidate)
+        ledger = cal_budget(settlement, ongoing, quarterly, self._rules["fiscal"])
+        candidate["finance"]["budget"] = settlement["finance"]["budget"]
+        factor = advance_price_levels(settlement)
+        candidate["economy"] = settlement["economy"]
         ledger["next_price_factor"] = factor
-        expired_policies = tick_policies(candidate)
         expired_events = tick_events(candidate)
         next_turn(candidate)
         candidate["turn_index"] += 1
+        expired_policies, completed_policies = process_policy_boundary(candidate, self._policies, self._model)
+        after_metrics = self._effective(candidate)["metrics"]
+        after_stats = self._model.indices(after_metrics)
         report = {
             "type": "turn", "date": date, "next_date": deepcopy(candidate["game_date"]),
             "quarterly_events": list(quarterly), "active_events": list(ongoing),
             "started_events": started, "expired_events": expired_events,
-            "expired_policies": expired_policies, "budget": ledger,
+            "expired_policies": expired_policies, "stopped_policies": stopped,
+            "completed_policies": completed_policies, "budget": ledger,
             "direct_metric_effects": direct,
-            "metric_changes": {name: value - before_metrics[name] for name, value in candidate["metrics"].items()},
+            "metric_changes": {name: value - before_metrics[name] for name, value in after_metrics.items()},
             "stat_changes": {name: value - before_stats[name] for name, value in after_stats.items()},
         }
         candidate["history"].append(report)
-        validate_state(candidate, self._model)
-        self._state = candidate
+        self._commit(candidate)
         return deepcopy(report)
 
     def save(self, path):

@@ -16,8 +16,9 @@ from backend.policy_engine import cal_cost
 
 
 EMPTY_EVENTS = {"quarterly_events": {}, "ongoing_events": {}}
-POLICY = {"requirements": {"economy": 100}, "base_cost": 50,
-          "effects": {"real_gdp_million_rm": 1000}, "ongoing": True, "duration": 2, "ongoing_cost": 10}
+POLICY = {"name": "test", "category": "economy", "requirements": {"economy": 100},
+          "type": "repeat", "base_cost": 50, "effects": {"real_gdp_million_rm": 1000}, "ongoing_cost": 0,
+          "cooldown_turns": 2, "fiscal_effects": {}, "excludes": []}
 EVENT = {"name": "test event", "probability": 100, "effects": {"production_capacity_index": 2}, "budget_effect": 50}
 
 
@@ -70,10 +71,11 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(game.state["finance"]["budget"], 250)
         self.assertAlmostEqual(game.national_stats["economy"], 585.764)
         self.assertFalse(game.enact_policy("test"))
-        self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 10)
-        self.assertEqual(game.advance_turn()["expired_policies"], ["test"])
         self.assertEqual(game.advance_turn()["budget"]["policy_upkeep"], 0)
+        self.assertFalse(game.enact_policy("test"))
+        game.advance_turn()
         self.assertAlmostEqual(game.national_stats["economy"], 585.764)
+        self.assertTrue(game.enact_policy("test"))
 
     def test_policy_failure_unchanged(self):
         s = load_initial_state()
@@ -328,7 +330,7 @@ class EngineTests(unittest.TestCase):
         self.assertAlmostEqual(game.annual_nominal_gdp, 63560)
         self.assertEqual(game.state["turn_index"], 0)
         self.assertEqual(game.state["history"], [])
-        self.assertEqual(game.state["finance"], {"budget": 300})
+        self.assertEqual(game.state["finance"], {"budget": 300, "policy_fiscal_deltas": {"revenue": 0, "expenditure": 0}})
 
     def test_balanced_first_quarter_and_price_growth(self):
         game = self.engine()
@@ -391,6 +393,158 @@ class EngineTests(unittest.TestCase):
         self.write("game_rules.json", rules)
         with self.assertRaises(ValueError):
             self.engine()
+
+    def common_game(self):
+        self.write("policies.json", load_data("policies.json"))
+        self.write("interactions.json", load_data("interactions.json"))
+        return self.engine()
+
+    def test_common_policy_catalog_and_one_time(self):
+        game = self.common_game()
+        self.assertEqual(len(game.policy_catalog), 24)
+        categories = {}
+        for policy in game.policy_catalog.values():
+            categories[policy["category"]] = categories.get(policy["category"], 0) + 1
+            self.assertTrue(policy["available"])
+        self.assertEqual(sorted(categories.values()), [4] * 6)
+        self.assertTrue(game.enact_policy("tax_reform"))
+        self.assertAlmostEqual(game.state["finance"]["budget"], 265)
+        self.assertAlmostEqual(game.effective_metrics["political_support_pct"], 35)
+        self.assertFalse(game.enact_policy("tax_reform"))
+        self.assertIn("already_enacted", game.policy_catalog["tax_reform"]["blockers"])
+        ledger = game.advance_turn()["budget"]
+        self.assertAlmostEqual(ledger["ordinary_revenue"], 1655)
+        self.assertAlmostEqual(ledger["after"], 305)
+
+    def test_active_overlay_reversal_and_base_shock(self):
+        game = self.common_game()
+        base = game.state["metrics"]
+        self.assertTrue(game.enact_policy("resource_import_agreement"))
+        self.assertEqual(game.state["metrics"], base)
+        self.assertAlmostEqual(game.effective_metrics["resource_supply_pct"], base["resource_supply_pct"] + 10)
+        self.assertAlmostEqual(game.effective_metrics["real_gdp_million_rm"] - base["real_gdp_million_rm"], 1500/.97, places=6)
+        self.assertFalse(game.enact_policy("resource_import_agreement"))
+        self.assertTrue(game.enact_policy("industrial_development"))
+        permanent = game.state["metrics"]
+        ledger = game.advance_turn()["budget"]
+        self.assertEqual(ledger["policy_upkeep"], 15)
+        self.assertEqual(game.state["metrics"], permanent)
+        self.assertTrue(game.stop_policy("resource_import_agreement"))
+        self.assertEqual(game.effective_metrics, permanent)
+        self.assertFalse(game.stop_policy("resource_import_agreement"))
+
+    def test_active_fiscal_modifiers_do_not_double_apply(self):
+        game = self.common_game()
+        self.assertTrue(game.enact_policy("austerity"))
+        self.assertTrue(game.enact_policy("defense_budget_review"))
+        self.assertEqual(game.state["finance"]["policy_fiscal_deltas"]["expenditure"], 0)
+        self.assertEqual(game.state["metrics"]["living_stability_pct"], 50)
+        self.assertAlmostEqual(game.effective_metrics["living_stability_pct"], 45)
+        ledger = game.advance_turn()["budget"]
+        self.assertEqual(ledger["ordinary_expenditure"], 1540)
+        self.assertTrue(game.stop_policy("austerity"))
+        self.assertAlmostEqual(game.effective_metrics["living_stability_pct"], 50)
+        self.assertEqual(game.advance_turn()["budget"]["ordinary_expenditure"], 1590)
+
+    def test_active_upkeep_insufficient(self):
+        game = self.common_game()
+        self.assertTrue(game.enact_policy("social_security"))
+        self.assertTrue(game.enact_policy("industrial_development"))
+        self.assertTrue(game.enact_policy("industrial_modernization"))
+        self.assertTrue(game.enact_policy("public_consultation"))
+        self.assertEqual(game.state["finance"]["budget"], 15)
+        report = game.advance_turn()
+        self.assertEqual(report["stopped_policies"], ["social_security"])
+        self.assertEqual(report["budget"]["policy_upkeep"], 0)
+        self.assertNotIn("social_security", game.state["active_policies"])
+
+    def test_delayed_policy_boundary(self):
+        game = self.common_game()
+        self.assertTrue(game.enact_policy("domestic_resources"))
+        self.assertTrue(game.enact_policy("education_reform"))
+        self.assertFalse(game.enact_policy("domestic_resources"))
+        before = game.state["metrics"]
+        for _ in range(2):
+            self.assertEqual(game.advance_turn()["completed_policies"], [])
+            self.assertEqual(game.state["metrics"], before)
+        third = game.advance_turn()
+        self.assertEqual(third["completed_policies"], ["domestic_resources"])
+        self.assertAlmostEqual(game.state["metrics"]["resource_supply_pct"], before["resource_supply_pct"] + 12)
+        fourth = game.advance_turn()
+        self.assertEqual(fourth["completed_policies"], ["education_reform"])
+        self.assertAlmostEqual(game.state["metrics"]["production_efficiency_pct"], before["production_efficiency_pct"] + 5)
+        self.assertAlmostEqual(game.state["metrics"]["administrative_capacity_pct"], before["administrative_capacity_pct"] + 5)
+        self.assertEqual(game.state["pending_policies"], {})
+        self.assertTrue(game.policy_catalog["domestic_resources"]["available"] or "budget" in game.policy_catalog["domestic_resources"]["blockers"])
+
+    def test_overlay_clipping_does_not_lose_base(self):
+        self.write("policies.json", load_data("policies.json"))
+        state = load_initial_state()
+        state["metrics"]["resource_supply_pct"] = 98
+        game = GameEngine(state, data_dir=self.data)
+        self.assertTrue(game.enact_policy("resource_import_agreement"))
+        self.assertEqual(game.effective_metrics["resource_supply_pct"], 100)
+        self.assertEqual(game.state["metrics"]["resource_supply_pct"], 98)
+        self.assertTrue(game.stop_policy("resource_import_agreement"))
+        self.assertEqual(game.effective_metrics["resource_supply_pct"], 98)
+
+    def test_exclusion_symmetric_and_release(self):
+        policies = load_data("policies.json")
+        policies["austerity"]["excludes"] = ["social_security"]
+        self.write("policies.json", policies)
+        game = self.engine()
+        self.assertTrue(game.enact_policy("social_security"))
+        self.assertFalse(game.enact_policy("austerity"))
+        self.assertTrue(game.stop_policy("social_security"))
+        self.assertTrue(game.enact_policy("austerity"))
+        self.assertFalse(game.enact_policy("social_security"))
+
+    def test_policy_save_all_lifecycle_states(self):
+        game = self.common_game()
+        for key in ("tax_reform", "public_consultation", "resource_import_agreement", "domestic_resources"):
+            self.assertTrue(game.enact_policy(key))
+        path = self.data / "policies-save.json"
+        game.save(path)
+        resumed = GameEngine.load(path, data_dir=self.data)
+        self.assertEqual(resumed.state, game.state)
+        self.assertEqual(resumed.effective_metrics, game.effective_metrics)
+        self.assertEqual(resumed.policy_catalog, game.policy_catalog)
+        for _ in range(4):
+            self.assertEqual(resumed.advance_turn(), game.advance_turn())
+        self.assertEqual(resumed.state, game.state)
+
+    def test_repeat_cooldown_override(self):
+        self.write("policies.json", {"test": dict(POLICY, cooldown_turns=3)})
+        game = self.engine()
+        self.assertTrue(game.enact_policy("test"))
+        for _ in range(2):
+            game.advance_turn()
+            self.assertFalse(game.enact_policy("test"))
+        game.advance_turn()
+        self.assertTrue(game.enact_policy("test"))
+
+    def test_declared_policy_expiry(self):
+        policies = load_data("policies.json")
+        policies["austerity"]["duration_turns"] = 2
+        self.write("policies.json", policies)
+        game = self.engine()
+        self.assertTrue(game.enact_policy("austerity"))
+        self.assertEqual(game.advance_turn()["expired_policies"], [])
+        self.assertEqual(game.advance_turn()["expired_policies"], ["austerity"])
+        self.assertEqual(game.effective_metrics["living_stability_pct"], 50)
+
+    def test_all_common_policies_initially_enactable(self):
+        for key in GameEngine().policy_catalog:
+            with self.subTest(key=key):
+                game = GameEngine(seed=17)
+                policy = game.policy_catalog[key]
+                self.assertTrue(game.enact_policy(key))
+                self.assertAlmostEqual(game.state["finance"]["budget"], 300 - policy["base_cost"])
+                self.assertIn(key, game.state["policy_last_enacted"])
+                if policy["type"] == "active":
+                    self.assertIn(key, game.state["active_policies"])
+                if policy["type"] == "delayed":
+                    self.assertIn(key, game.state["pending_policies"])
 
     def test_actual_data_initializes(self):
         a = GameEngine(seed=0)

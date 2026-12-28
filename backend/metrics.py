@@ -2,6 +2,7 @@
 from copy import deepcopy
 from math import isclose, prod
 from .state_utils import number
+from .interactions import InteractionModel
 
 
 def clamp(value, low, high):
@@ -9,7 +10,7 @@ def clamp(value, low, high):
 
 
 class MetricModel:
-    def __init__(self, definitions):
+    def __init__(self, definitions, interactions=None):
         config = deepcopy(definitions)
         self._metrics = config["metrics"]
         self._indices = config["indices"]
@@ -47,6 +48,7 @@ class MetricModel:
             used.extend(weights)
         if set(used) != self.metric_names:
             raise ValueError("Every raw metric must contribute to an aggregate")
+        self._interaction_model = InteractionModel(interactions, self._metrics) if interactions is not None else None
 
     @property
     def metric_names(self):
@@ -95,6 +97,9 @@ class MetricModel:
 
     def apply(self, values, effects):
         self.validate_values(values)
+        if self._interaction_model is not None:
+            values.update(self._interaction_model.resolve(values, effects))
+            return
         changes = {}
         for name, delta in effects.items():
             if name not in self.metric_names:

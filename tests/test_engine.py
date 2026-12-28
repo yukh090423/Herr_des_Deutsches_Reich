@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from backend.game_engine import GameEngine, load_initial_state, next_turn
 from backend.metrics import MetricModel
+from backend.interactions import InteractionModel
 from backend.content import load_data
 from backend.economy import cal_tax, cal_event_expenditure
 from backend.policy_engine import cal_cost
@@ -28,6 +29,9 @@ class EngineTests(unittest.TestCase):
         self.write("initial_stats.json", load_initial_state())
         self.write("game_rules.json", {"tax_scale": 1000})
         self.write("metrics.json", load_data("metrics.json"))
+        # Keep legacy direct-effect tests isolated; focused tests enable the real graph.
+        config = load_data("interactions.json")
+        self.write("interactions.json", dict(config, interactions=[]))
         self.write("policies.json", {"test": POLICY})
         self.write("events.json", EMPTY_EVENTS)
 
@@ -202,6 +206,99 @@ class EngineTests(unittest.TestCase):
         state["metrics"]["unemployment_rate_pct"] = 101
         with self.assertRaises(ValueError):
             GameEngine(state, data_dir=self.data)
+
+    def test_interaction_config(self):
+        cfg = load_data("interactions.json")
+        self.assertEqual(len(cfg["interactions"]), 13)
+        self.assertEqual(len(cfg["scales"]), 19)
+        self.assertEqual(len(set(cfg["scales"]) - {e["target"] for e in cfg["interactions"]}), 10)
+        model = InteractionModel(cfg, load_data("metrics.json")["metrics"])
+        self.assertAlmostEqual(model.norm, .75)
+
+    def test_interaction_cycle_exact_series(self):
+        self.write("interactions.json", load_data("interactions.json"))
+        game = self.engine()
+        before = game.state["metrics"]
+        self.assertTrue(game.enact_policy("test"))
+        after = game.state["metrics"]
+        gdp_delta = 1000 / (1 - .15 * .20)
+        unemployment_delta = -.20 * (gdp_delta / 100000) * 100
+        self.assertAlmostEqual(after["real_gdp_million_rm"] - before["real_gdp_million_rm"], gdp_delta, places=6)
+        self.assertAlmostEqual(after["unemployment_rate_pct"] - before["unemployment_rate_pct"], unemployment_delta, places=8)
+        living = -.30 * unemployment_delta
+        self.assertAlmostEqual(after["living_stability_pct"] - before["living_stability_pct"], living, places=8)
+        self.assertAlmostEqual(after["public_trust_pct"] - before["public_trust_pct"], (.20 + .15 * .15) * living, places=8)
+        self.assertEqual(game.state["history"][-1]["direct_metric_effects"], {"real_gdp_million_rm": 1000})
+        game.advance_turn()
+        self.assertEqual(game.state["metrics"], after)  # no repeated propagation without a shock
+
+    def test_interaction_independent_metric(self):
+        model = MetricModel(load_data("metrics.json"), load_data("interactions.json"))
+        before = self.engine().state["metrics"]
+        after = copy.deepcopy(before)
+        model.apply(after, {"debt_to_gdp_pct": 10})
+        for key in before:
+            self.assertAlmostEqual(after[key] - before[key], 10 if key == "debt_to_gdp_pct" else 0)
+
+    def test_interaction_saturation_source(self):
+        model = MetricModel(load_data("metrics.json"), load_data("interactions.json"))
+        before = self.engine().state["metrics"]
+        before["production_capacity_index"] = 99
+        after = copy.deepcopy(before)
+        model.apply(after, {"production_capacity_index": 100})
+        self.assertEqual(after["production_capacity_index"], 100)
+        self.assertAlmostEqual(after["real_gdp_million_rm"] - before["real_gdp_million_rm"],
+                               250 / .97, places=6)
+
+    def test_interaction_saturation_feedback(self):
+        model = MetricModel(load_data("metrics.json"), load_data("interactions.json"))
+        before = self.engine().state["metrics"]
+        before["unemployment_rate_pct"] = 0
+        after = copy.deepcopy(before)
+        model.apply(after, {"real_gdp_million_rm": 1000})
+        self.assertEqual(after["unemployment_rate_pct"], 0)
+        self.assertAlmostEqual(after["real_gdp_million_rm"] - before["real_gdp_million_rm"], 1000)
+        self.assertEqual(after["living_stability_pct"], before["living_stability_pct"])
+
+    def test_interaction_reject_bad_config(self):
+        metrics = load_data("metrics.json")["metrics"]
+        cfg = load_data("interactions.json")
+        for edge in [dict(source="unknown", target="real_gdp_million_rm", coefficient=.1),
+                     cfg["interactions"][0],
+                     dict(source="political_support_pct", target="real_gdp_million_rm", coefficient=.5),
+                     dict(source="unemployment_rate_pct", target="unemployment_rate_pct", coefficient=.1)]:
+            with self.subTest(edge=edge), self.assertRaises(ValueError):
+                InteractionModel(dict(cfg, interactions=cfg["interactions"] + [edge]), metrics)
+        cfg["scales"]["real_gdp_million_rm"] = 0
+        with self.assertRaises(ValueError):
+            InteractionModel(cfg, metrics)
+
+    def test_interaction_events_combine_once(self):
+        self.write("interactions.json", load_data("interactions.json"))
+        self.write("events.json", {"quarterly_events": {
+            "a": dict(EVENT, effects={"production_capacity_index": 100}),
+            "b": dict(EVENT, effects={"production_capacity_index": -100}),
+        }, "ongoing_events": {}})
+        game = self.engine()
+        before = game.state["metrics"]
+        report = game.advance_turn()
+        self.assertEqual(report["direct_metric_effects"], {"production_capacity_index": 0})
+        self.assertEqual(game.state["metrics"], before)
+
+    def test_interaction_save_fingerprint(self):
+        self.write("interactions.json", load_data("interactions.json"))
+        game = self.engine()
+        game.enact_policy("test")
+        path = self.data / "interaction-save.json"
+        game.save(path)
+        resumed = GameEngine.load(path, data_dir=self.data)
+        self.assertEqual(resumed.state, game.state)
+        self.assertEqual(resumed.advance_turn(), game.advance_turn())
+        cfg = load_data("interactions.json")
+        cfg["interactions"][0]["coefficient"] = .20
+        self.write("interactions.json", cfg)
+        with self.assertRaises(ValueError):
+            GameEngine.load(path, data_dir=self.data)
 
     def test_actual_data_initializes(self):
         a = GameEngine(seed=0)

@@ -41,7 +41,8 @@ class GameEngine:
         if seed is not None:
             self._state["seed"] = seed
         self._metric_config = load_data("metrics.json", data_dir)
-        self._model = MetricModel(self._metric_config)
+        self._interaction_config = load_data("interactions.json", data_dir)
+        self._model = MetricModel(self._metric_config, self._interaction_config)
         validate_state(self._state, self._model)
         self._policies = load_data("policies.json", data_dir)
         self._events = load_data("events.json", data_dir)
@@ -50,7 +51,7 @@ class GameEngine:
         if number(self._rules["tax_scale"], "tax_scale") < 0:
             raise ValueError("Negative tax scale")
         self._validate_references(self._state)
-        self._content_digest = _digest([self._rules, self._policies, self._events, self._metric_config])
+        self._content_digest = _digest([self._rules, self._policies, self._events, self._metric_config, self._interaction_config])
 
     def _validate_references(self, state):
         if not set(state["active_events"]) <= set(self._events["ongoing_events"]):
@@ -79,9 +80,12 @@ class GameEngine:
 
     def enact_policy(self, policy_id):
         candidate = self.state
+        before = deepcopy(candidate["metrics"])
         if not run_policy(candidate, policy_id, self._policies[policy_id], self._model):
             return False
-        candidate["history"].append({"type": "policy", "date": deepcopy(candidate["game_date"]), "id": policy_id})
+        candidate["history"].append({"type": "policy", "date": deepcopy(candidate["game_date"]), "id": policy_id,
+                                     "direct_metric_effects": deepcopy(self._policies[policy_id]["effects"]),
+                                     "metric_changes": {name: value - before[name] for name, value in candidate["metrics"].items()}})
         validate_state(candidate, self._model)
         self._state = candidate
         return True
@@ -93,7 +97,7 @@ class GameEngine:
         before_stats = self._model.indices(before_metrics)
         rng = random.Random(f'{candidate["seed"]}:{candidate["turn_index"]}')
         quarterly, ongoing, started = select_events(candidate, self._events, rng, self._model)
-        apply_event_effects(candidate, quarterly, ongoing, self._model)
+        direct = apply_event_effects(candidate, quarterly, ongoing, self._model)
         after_stats = self._model.indices(candidate["metrics"])
         ledger = cal_budget(candidate, ongoing, quarterly, self._rules["tax_scale"], after_stats["economy"])
         expired_policies = tick_policies(candidate)
@@ -105,6 +109,7 @@ class GameEngine:
             "quarterly_events": list(quarterly), "active_events": list(ongoing),
             "started_events": started, "expired_events": expired_events,
             "expired_policies": expired_policies, "budget": ledger,
+            "direct_metric_effects": direct,
             "metric_changes": {name: value - before_metrics[name] for name, value in candidate["metrics"].items()},
             "stat_changes": {name: value - before_stats[name] for name, value in after_stats.items()},
         }

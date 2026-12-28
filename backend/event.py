@@ -1,4 +1,5 @@
 """Deterministic selection and lifetime handling for data-defined events."""
+from math import fsum
 from .content import load_data, DATA_DIR
 from .state_utils import apply_effects, check_condition
 
@@ -35,9 +36,15 @@ def select_events(state, events, rng, model):
 
 
 def apply_event_effects(state, quarterly, ongoing, model):
+    effects = {}
     for group in (quarterly, ongoing):
         for event in group.values():
-            apply_effects(state, event["effects"], model)
+            for name, delta in event["effects"].items():
+                effects.setdefault(name, []).append(delta)
+    # Resolve all events in the same settlement as one shock, not sequentially.
+    direct = {name: fsum(deltas) for name, deltas in effects.items()}
+    apply_effects(state, direct, model)
+    return direct
 
 
 def tick_events(state):

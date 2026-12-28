@@ -53,11 +53,28 @@ def _duration(value):
         raise ValueError("Duration must be a positive integer")
 
 
+def prerequisite_groups(policy):
+    """OR across groups, AND within each group; legacy list is one AND group."""
+    if "prerequisite_groups" in policy:
+        return policy["prerequisite_groups"]
+    return [policy.get("prerequisite_policies", [])]
+
+
+def prerequisite_ids(policy):
+    return sorted({key for group in prerequisite_groups(policy) for key in group})
+
+
 def validate_content(policies, events, model):
     if not isinstance(policies, dict):
         raise ValueError("Policies must be an object")
     for key, policy in policies.items():
-        if number(policy["base_cost"], key) < 0:
+        draft = policy["type"] == "draft"
+        if draft:
+            if (policy.get("policy_group") != "tree" or policy.get("base_cost") is not None
+                    or policy.get("ongoing_cost") is not None or policy.get("effects")
+                    or policy.get("fiscal_effects") or policy.get("requirements")):
+                raise ValueError(f"Draft policy must not define executable balance: {key}")
+        elif number(policy["base_cost"], key) < 0:
             raise ValueError(f"Negative policy cost: {key}")
         requirements = policy["requirements"]
         _stat_map(requirements, model.index_names | model.metric_names)
@@ -67,13 +84,14 @@ def validate_content(policies, events, model):
                 raise ValueError(f"Policy requirement outside domain: {key}: {name}")
         _stat_map(policy["effects"], model.metric_names)
         kind = policy["type"]
-        if kind not in ("one_time", "repeat", "active", "delayed"):
+        if kind not in ("one_time", "repeat", "active", "delayed", "draft"):
             raise ValueError(f"Invalid policy type: {key}")
         if not isinstance(policy["name"], str) or not policy["name"] or not isinstance(policy["category"], str):
             raise ValueError(f"Invalid policy metadata: {key}")
-        upkeep = number(policy["ongoing_cost"], key)
-        if upkeep < 0 or (kind != "active" and upkeep != 0):
-            raise ValueError(f"Invalid policy upkeep: {key}")
+        if not draft:
+            upkeep = number(policy["ongoing_cost"], key)
+            if upkeep < 0 or (kind != "active" and upkeep != 0):
+                raise ValueError(f"Invalid policy upkeep: {key}")
         _stat_map(policy.get("fiscal_effects", {}), {"revenue", "expenditure"})
         if kind == "repeat":
             _duration(policy.get("cooldown_turns", 2))
@@ -91,11 +109,22 @@ def validate_content(policies, events, model):
         if type(first) is not int or first < 0 or (
                 last is not None and (type(last) is not int or last < first)):
             raise ValueError(f"Invalid policy availability window: {key}")
-        required = policy.get("prerequisite_policies", [])
-        if (not isinstance(required, list) or any(
-                not isinstance(x, str) or x == key or x not in policies for x in required)
-                or len(set(required)) != len(required)):
+        if "prerequisite_groups" in policy and "prerequisite_policies" in policy:
+            raise ValueError(f"Ambiguous policy prerequisites: {key}")
+        groups = prerequisite_groups(policy)
+        if (not isinstance(groups, list) or not groups or any(
+                not isinstance(group, list)
+                or ("prerequisite_groups" in policy and not group)
+                or any(not isinstance(x, str) or x == key or x not in policies for x in group)
+                or len(set(group)) != len(group) for group in groups)):
             raise ValueError(f"Invalid policy prerequisites: {key}")
+        required = prerequisite_ids(policy)
+        if "stage" in policy:
+            stage = policy["stage"]
+            if type(stage) is not int or not 1 <= stage <= 6:
+                raise ValueError(f"Invalid policy stage: {key}")
+            if any(policies[x].get("stage", 0) >= stage for x in required):
+                raise ValueError(f"Policy dependency does not precede stage: {key}")
         equivalents = policy.get("initial_equivalents", [])
         if (not isinstance(equivalents, list) or any(
                 not isinstance(x, str) or x not in policies
@@ -111,7 +140,7 @@ def validate_content(policies, events, model):
         if not isinstance(excluded, list) or any(not isinstance(x, str) or x == key or x not in policies for x in excluded):
             raise ValueError(f"Invalid policy exclusions: {key}")
     # Reject dependency cycles at content load, not during a playthrough.
-    unresolved = {key: set(p.get("prerequisite_policies", [])) for key, p in policies.items()}
+    unresolved = {key: set(prerequisite_ids(p)) for key, p in policies.items()}
     while unresolved:
         ready = {key for key, dependencies in unresolved.items() if not dependencies}
         if not ready:

@@ -7,7 +7,7 @@ import os
 import random
 import tempfile
 
-from .content import DATA_DIR, load_data, read_json, validate_content, merge_policy_content
+from .content import DATA_DIR, load_data, read_json, validate_content, merge_policy_content, prerequisite_ids, prerequisite_groups
 from .state_utils import number, validate_state
 from .policy_engine import (run_policy, stop_policy, stop_unaffordable, process_policy_boundary,
                             effective_state, policy_blockers, policy_requirement_status, cal_cost,
@@ -17,7 +17,7 @@ from .economy import cal_budget, nominal_gdp, advance_price_levels, validate_fis
 
 from .metrics import MetricModel
 
-SAVE_VERSION = 4
+SAVE_VERSION = 5
 
 
 def load_initial_state(data_dir=DATA_DIR):
@@ -63,6 +63,8 @@ class GameEngine:
         enacted = state["policy_last_enacted"]
         if not set(enacted) <= known:
             raise ValueError("Unknown enacted policy")
+        if any(self._policies[key]["type"] == "draft" for key in enacted):
+            raise ValueError("Draft policy cannot have an enactment record")
         if set(state["active_policies"]) & set(state["pending_policies"]):
             raise ValueError("Policy cannot be active and pending")
         for key, entry in state["active_policies"].items():
@@ -115,7 +117,12 @@ class GameEngine:
                            "requirement_status": status,
                            "prerequisite_status": {
                                required: policy_prerequisite_met(self._state, required, self._policies)
-                               for required in policy.get("prerequisite_policies", [])},
+                               for required in prerequisite_ids(policy)},
+                           "prerequisite_groups_status": [
+                               {"policies": group, "met": all(policy_prerequisite_met(self._state, required, self._policies)
+                                                               for required in group)}
+                               for group in prerequisite_groups(policy)],
+                           "completed": policy_prerequisite_met(self._state, key, self._policies),
                            "skipped_by": policy_skipped_by(self._state, policy),
                            "enacted": key in self._state["policy_last_enacted"],
                            "available": not reasons, "blockers": reasons,

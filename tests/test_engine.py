@@ -34,7 +34,7 @@ class EngineTests(unittest.TestCase):
         config = load_data("interactions.json")
         self.write("interactions.json", dict(config, interactions=[]))
         self.write("policies.json", {"test": POLICY})
-        self.write("policy_tree.json", load_data("policy_tree.json"))
+        self.write("policy_tree.json", {"available_from_turn": 4, "nodes": {}})
         self.write("events.json", EMPTY_EVENTS)
 
     def write(self, name, value):
@@ -172,7 +172,7 @@ class EngineTests(unittest.TestCase):
         saved = json.loads(path.read_text(encoding="utf-8"))["state"]
         self.assertNotIn("national_stats", saved)
         self.assertNotIn("metric_scores", saved)
-        self.assertEqual(len(saved["metrics"]), 19)
+        self.assertEqual(len(saved["metrics"]), 22)
         self.assertEqual(len(a.national_stats), 6)
         self.assertEqual(a.metric_details["unemployment_rate_pct"]["unit"], "percent")
         self.assertAlmostEqual(a.national_stats["economy"], 584.014)
@@ -182,8 +182,10 @@ class EngineTests(unittest.TestCase):
         s = self.engine().state["metrics"]
         s.update(production_capacity_index=80, production_efficiency_pct=70, resource_supply_pct=20)
         self.assertAlmostEqual(model.indices(s)["industry"], 1000 * .8**.4 * .7**.3 * .2**.3)
-        s.update(military_size_index=80, military_readiness_pct=70, military_support_pct=20)
-        self.assertAlmostEqual(model.indices(s)["military"], 1000 * .8**.4 * .7**.3 * .2**.3)
+        s.update(infantry_strength_index=80, armor_strength_index=70, artillery_strength_index=60, air_strength_index=50, naval_strength_index=40, defense_administration_index=20)
+        self.assertAlmostEqual(model.indices(s)["military"], 1000 * .8**.2 * .7**.2 * .6**.15 * .5**.15 * .4**.1 * .2**.2)
+        s["air_strength_index"] = 0
+        self.assertEqual(model.indices(s)["military"], 0)
 
     def test_normalization_and_raw_units(self):
         model = MetricModel(load_data("metrics.json"))
@@ -228,9 +230,9 @@ class EngineTests(unittest.TestCase):
 
     def test_interaction_config(self):
         cfg = load_data("interactions.json")
-        self.assertEqual(len(cfg["interactions"]), 13)
-        self.assertEqual(len(cfg["scales"]), 19)
-        self.assertEqual(len(set(cfg["scales"]) - {e["target"] for e in cfg["interactions"]}), 10)
+        self.assertEqual(len(cfg["interactions"]), 12)
+        self.assertEqual(len(cfg["scales"]), 22)
+        self.assertEqual(len(set(cfg["scales"]) - {e["target"] for e in cfg["interactions"]}), 14)
         model = InteractionModel(cfg, load_data("metrics.json")["metrics"])
         self.assertAlmostEqual(model.norm, .75)
 
@@ -322,7 +324,7 @@ class EngineTests(unittest.TestCase):
     def test_initial_scenario_values(self):
         game = GameEngine(seed=17)
         self.assertEqual(list(game.state["metrics"].values()),
-                         [80000, 14, 3, 55, 70, 65, 40, 20, 40, 40, 25, 50, 35, 25, 40, 65, 50, 30, 35])
+                         [80000, 14, 3, 55, 70, 65, 40, 25, 50, 35, 25, 40, 65, 50, 30, 35, 50, 50, 50, 50, 50, 50])
         self.assertEqual(game.state["country_name"], "Deutsches Reich")
         self.assertEqual(game.state["scenario"]["historical_divergence_date"], "1934-08-03")
         self.assertEqual(game.state["government"]["presidency"], "abolished")
@@ -537,7 +539,7 @@ class EngineTests(unittest.TestCase):
 
     def test_common_policy_initial_availability(self):
         locked = {"international_economic_conference", "trade_normalization"}
-        for key in GameEngine().policy_catalog:
+        for key in GameEngine().initial_policy_catalog:
             with self.subTest(key=key):
                 game = GameEngine(seed=17)
                 policy = game.policy_catalog[key]
@@ -764,6 +766,82 @@ class EngineTests(unittest.TestCase):
                 self.write("policy_tree.json", {"available_from_turn": 4, "nodes": bad_nodes})
                 with self.assertRaises(ValueError):
                     self.engine()
+
+    def test_real_policy_tree_structure(self):
+        from collections import Counter
+        from itertools import product
+        from backend.content import prerequisite_groups
+        game = GameEngine()
+        nodes = game.policy_tree_catalog
+        self.assertEqual(len(game.policy_catalog), 179)
+        self.assertEqual(len(nodes), 155)
+        self.assertEqual(Counter(p["category"] for p in nodes.values()), {
+            "economy":25,"industry":25,"society":25,"government":25,"diplomacy":25,"defense":30})
+        self.assertEqual(sum(p["stage"] == 6 for p in nodes.values()), 13)
+        self.assertEqual(Counter(p["subcategory"] for p in nodes.values() if p["category"] == "defense"),
+                         {"infantry":5,"armor":5,"artillery":5,"aviation":4,"naval":4,"administration":7})
+        self.assertCountEqual([key for p in nodes.values() for key in p["initial_equivalents"]],
+                              list(game.initial_policy_catalog))
+        pairs = sorted({tuple(sorted((key, other))) for key, p in nodes.items() for other in p["excludes"]})
+        self.assertEqual(len(pairs), 5)
+        reachable = set()
+        for forbidden in product(*pairs):
+            completed = set()
+            for key, p in sorted(nodes.items(), key=lambda item: item[1]["stage"]):
+                if key not in forbidden and any(set(group) <= completed for group in prerequisite_groups(p)):
+                    completed.add(key)
+            reachable.update(completed)
+        self.assertEqual(reachable, set(nodes))
+        self.assertTrue(all(p["cost"] is None and "balance_pending" in p["blockers"] for p in nodes.values()))
+        for _ in range(4):
+            game.advance_turn()
+        before = game.state
+        self.assertFalse(game.enact_policy("eco_employment_foundation"))
+        self.assertEqual(game.state, before)
+
+    def test_actual_root_bypass_for_draft(self):
+        game = GameEngine()
+        self.assertTrue(game.enact_policy("employment_plan"))
+        for _ in range(4):
+            game.advance_turn()
+        self.assertTrue(game.policy_tree_catalog["eco_employment_foundation"]["completed"])
+        p = game.policy_tree_catalog["eco_regional_jobs"]
+        self.assertTrue(p["prerequisite_status"]["eco_employment_foundation"])
+        self.assertIn("balance_pending", p["blockers"])
+        self.assertNotIn("prerequisite:eco_employment_foundation", p["blockers"])
+
+    def test_or_and_xor_lifecycle(self):
+        self.write("policies.json", {})
+        node = dict(POLICY, type="one_time", base_cost=0)
+        nodes = {"a": dict(node, excludes=["b"]), "b": node,
+                 "c": dict(node, type="delayed", delay_turns=1),
+                 "d": dict(node, prerequisite_groups=[["a","c"],["b"]])}
+        self.write("policy_tree.json", {"available_from_turn":0,"nodes":nodes})
+        game = self.engine()
+        self.assertTrue(game.enact_policy("a"))
+        self.assertFalse(game.enact_policy("b"))
+        self.assertTrue(game.enact_policy("c"))
+        self.assertFalse(game.enact_policy("d"))
+        self.assertIn("prerequisite_alternatives", game.policy_tree_catalog["d"]["blockers"])
+        game.advance_turn()
+        self.assertTrue(game.enact_policy("d"))
+        game = self.engine()
+        self.assertTrue(game.enact_policy("b"))
+        self.assertFalse(game.enact_policy("a"))
+        self.assertTrue(game.enact_policy("d"))
+
+    def test_new_defense_metric_independent_and_old_save_rejected(self):
+        game = GameEngine()
+        before = game.effective_metrics
+        self.assertTrue(game.enact_policy("defense_administration"))
+        after = game.effective_metrics
+        self.assertAlmostEqual(after["defense_administration_index"], before["defense_administration_index"] + 6)
+        self.assertEqual({k:v for k,v in after.items() if k!="defense_administration_index"},
+                         {k:v for k,v in before.items() if k!="defense_administration_index"})
+        path = self.data / "old_save.json"
+        path.write_text(json.dumps({"version":4,"state":game.state}),encoding="utf-8")
+        with self.assertRaisesRegex(ValueError,"Unsupported save version"):
+            GameEngine.load(path)
 
     def test_prototype_save_matches_initial_state(self):
         from backend.content import DATA_DIR

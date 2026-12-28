@@ -1,7 +1,7 @@
-# Instantaneous metric interactions v0.1
+# Instantaneous metric interactions v0.2
 
-The approved draft contains 13 directed interactions and 19 raw metrics.
-10 metrics have no incoming edges; missing edges are exactly zero. No self-edges or duplicates.
+The approved draft contains 12 directed interactions and 22 raw metrics.
+14 metrics have no incoming edges; missing edges are exactly zero. No self-edges or duplicates.
 Coefficients are provisional game balance numbers, not estimated historical relationships.
 
 ## Coordinates and solving
@@ -21,5 +21,5 @@ Projection is nonexpansive in these coordinates, so this remains a contraction. 
 
 Policy effects resolve together when enacted; selected quarterly/ongoing event effects resolve as one combined shock at settlement, before the fiscal ledger. A previous resolved shock is not propagated again merely because time advances. Duration-based events still emit their explicitly defined effect each settlement.
 The diagnostic history records direct requested effects and total realized native-unit changes; their difference can include clipping, not solely indirect effects.
-No policies, initial state values or display weights are changed.
-The configuration joins the content fingerprint; earlier version-2 saves with the old fingerprint are rejected rather than silently reinterpreted.
+The previous military support to readiness coefficient (+0.25) is deleted; the other twelve edges and their coefficients are unchanged. All six new military metrics have zero incoming and outgoing edges.
+The configuration joins the content fingerprint; earlier saves with the old fingerprint are rejected rather than silently reinterpreted.

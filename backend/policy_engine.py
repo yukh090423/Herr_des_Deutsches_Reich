@@ -1,7 +1,7 @@
 """Data-driven lifecycle, requirements and reversible policy overlays."""
 from copy import deepcopy
 from math import fsum
-from .content import load_data, DATA_DIR, merge_policy_content
+from .content import load_data, DATA_DIR, merge_policy_content, prerequisite_groups
 from .state_utils import apply_effects, number
 
 FISCAL_KEYS = ("revenue", "expenditure")
@@ -28,16 +28,21 @@ def effective_state(state, policies, model):
 
 
 def cal_cost(state, policy):
+    if policy["type"] == "draft":
+        return None
     return number(policy["base_cost"] * state["economy"]["price_index"] / 100, "policy cost")
 
 
 def _occupied(state, key, policies):
     return key in state["active_policies"] or key in state["pending_policies"] or (
-        key in state["policy_last_enacted"] and policies[key]["type"] != "active")
+        key in state["policy_last_enacted"] and (
+            policies[key]["type"] != "active" or policies[key].get("policy_group") == "tree"))
 
 
 def policy_requirement_status(state, policy, policies, model):
     """AND-combined inclusive minima against the current effective state."""
+    if not policy["requirements"]:
+        return {}
     metrics = effective_state(state, policies, model)["metrics"]
     values = {**metrics, **model.indices(metrics)}
     return {name: {"minimum": minimum, "current": values[name],
@@ -53,8 +58,13 @@ def policy_skipped_by(state, policy):
 
 
 def policy_prerequisite_met(state, policy_id, policies):
-    return (policy_id in state["policy_last_enacted"]
-            or bool(policy_skipped_by(state, policies[policy_id])))
+    policy = policies[policy_id]
+    if policy_skipped_by(state, policy):
+        return True
+    if policy_id not in state["policy_last_enacted"]:
+        return False
+    # Initial policies substitute by enactment; a tree project must finish first.
+    return policy.get("policy_group") != "tree" or policy_id not in state["pending_policies"]
 
 
 def policy_blockers(state, policy_id, policies, model, *, requirement_status=None):
@@ -63,6 +73,8 @@ def policy_blockers(state, policy_id, policies, model, *, requirement_status=Non
     last = state["policy_last_enacted"].get(policy_id)
     turn = state["turn_index"]
     result = []
+    if kind == "draft":
+        result.append("balance_pending")
     if turn < policy.get("available_from_turn", 0):
         result.append("not_yet_available")
     end = policy.get("available_until_turn")
@@ -72,16 +84,23 @@ def policy_blockers(state, policy_id, policies, model, *, requirement_status=Non
         result.append("already_enacted")
     if policy_skipped_by(state, policy):
         result.append("substituted_by_initial")
-    for prerequisite in policy.get("prerequisite_policies", []):
-        if not policy_prerequisite_met(state, prerequisite, policies):
-            result.append("prerequisite:" + prerequisite)
+    groups = prerequisite_groups(policy)
+    if not any(all(policy_prerequisite_met(state, key, policies) for key in group)
+               for group in groups):
+        if len(groups) == 1:
+            result.extend("prerequisite:" + key for key in groups[0]
+                          if not policy_prerequisite_met(state, key, policies))
+        else:
+            result.append("prerequisite_alternatives")
     if kind == "repeat" and last is not None and turn - last < policy.get("cooldown_turns", 2):
         result.append("cooldown")
     if policy_id in state["active_policies"]:
         result.append("already_active")
     if policy_id in state["pending_policies"]:
         result.append("already_pending")
-    for key, other in sorted(policies.items()):
+    occupied_keys = set(state["policy_last_enacted"]) | set(state["pending_policies"]) | set(state["active_policies"])
+    for key in sorted(occupied_keys):
+        other = policies[key]
         if key != policy_id and _occupied(state, key, policies) and (
             key in policy.get("excludes", []) or policy_id in other.get("excludes", [])):
             result.append("excluded:" + key)
@@ -89,7 +108,8 @@ def policy_blockers(state, policy_id, policies, model, *, requirement_status=Non
               if requirement_status is None else requirement_status)
     if not all(entry["met"] for entry in status.values()):
         result.append("requirements")
-    if cal_cost(state, policy) > state["finance"]["budget"]:
+    cost = cal_cost(state, policy)
+    if cost is not None and cost > state["finance"]["budget"]:
         result.append("budget")
     return result
 

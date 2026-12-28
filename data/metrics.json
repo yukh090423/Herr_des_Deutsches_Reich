@@ -73,36 +73,6 @@
         "high": 100
       }
     },
-    "military_size_index": {
-      "unit": "abstract index, 0-100",
-      "min": 0,
-      "max": 100,
-      "normalization": {
-        "kind": "linear",
-        "low": 0,
-        "high": 100
-      }
-    },
-    "military_readiness_pct": {
-      "unit": "percent",
-      "min": 0,
-      "max": 100,
-      "normalization": {
-        "kind": "linear",
-        "low": 0,
-        "high": 100
-      }
-    },
-    "military_support_pct": {
-      "unit": "percent",
-      "min": 0,
-      "max": 100,
-      "normalization": {
-        "kind": "linear",
-        "low": 0,
-        "high": 100
-      }
-    },
     "international_trust_pct": {
       "unit": "percent",
       "min": 0,
@@ -192,6 +162,66 @@
         "low": 0,
         "high": 100
       }
+    },
+    "infantry_strength_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "armor_strength_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "artillery_strength_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "air_strength_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "naval_strength_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
+    },
+    "defense_administration_index": {
+      "unit": "abstract index, 0-100",
+      "min": 0,
+      "max": 100,
+      "normalization": {
+        "kind": "linear",
+        "low": 0,
+        "high": 100
+      }
     }
   },
   "indices": {
@@ -215,9 +245,12 @@
     "military": {
       "method": "geometric",
       "weights": {
-        "military_size_index": 0.4,
-        "military_readiness_pct": 0.3,
-        "military_support_pct": 0.3
+        "infantry_strength_index": 0.2,
+        "armor_strength_index": 0.2,
+        "artillery_strength_index": 0.15,
+        "air_strength_index": 0.15,
+        "naval_strength_index": 0.1,
+        "defense_administration_index": 0.2
       }
     },
     "diplomacy": {

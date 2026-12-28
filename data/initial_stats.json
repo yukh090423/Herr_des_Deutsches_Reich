@@ -35,9 +35,6 @@
     "production_capacity_index": 70,
     "production_efficiency_pct": 65,
     "resource_supply_pct": 40,
-    "military_size_index": 20,
-    "military_readiness_pct": 40,
-    "military_support_pct": 40,
     "international_trust_pct": 25,
     "international_influence_pct": 50,
     "diplomatic_network_pct": 35,
@@ -46,13 +43,20 @@
     "administrative_capacity_pct": 65,
     "living_stability_pct": 50,
     "social_cohesion_pct": 30,
-    "public_trust_pct": 35
+    "public_trust_pct": 35,
+    "infantry_strength_index": 50,
+    "armor_strength_index": 50,
+    "artillery_strength_index": 50,
+    "air_strength_index": 50,
+    "naval_strength_index": 50,
+    "defense_administration_index": 50
   },
   "country_name": "Deutsches Reich",
   "scenario": {
     "id": "deu_1934_q3",
     "historical_divergence_date": "1934-08-03",
-    "fictional_divergence": true
+    "fictional_divergence": true,
+    "military_values_status": "synthetic_test_only_not_historical_or_balanced"
   },
   "government": {
     "form": "one_party_transitional_government",

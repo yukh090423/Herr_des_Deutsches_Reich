@@ -7,9 +7,6 @@
     "production_capacity_index": 100,
     "production_efficiency_pct": 100,
     "resource_supply_pct": 100,
-    "military_size_index": 100,
-    "military_readiness_pct": 100,
-    "military_support_pct": 100,
     "international_trust_pct": 100,
     "international_influence_pct": 100,
     "diplomatic_network_pct": 100,
@@ -18,7 +15,13 @@
     "administrative_capacity_pct": 100,
     "living_stability_pct": 100,
     "social_cohesion_pct": 100,
-    "public_trust_pct": 100
+    "public_trust_pct": 100,
+    "infantry_strength_index": 100,
+    "armor_strength_index": 100,
+    "artillery_strength_index": 100,
+    "air_strength_index": 100,
+    "naval_strength_index": 100,
+    "defense_administration_index": 100
   },
   "interactions": [
     {
@@ -79,11 +82,6 @@
     {
       "source": "diplomatic_network_pct",
       "target": "international_influence_pct",
-      "coefficient": 0.25
-    },
-    {
-      "source": "military_support_pct",
-      "target": "military_readiness_pct",
       "coefficient": 0.25
     }
   ]

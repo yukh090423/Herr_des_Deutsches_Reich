@@ -32,3 +32,5 @@ After changing game content, regenerate the tracked prototype (not a player's sa
 ```sh
 python -m frontend.app --turns 0 --save data/save_game.json
 ```
+
+General policy v0.2: 155 structural draft nodes are visible via `--list-policy-tree` but not enactable before balancing. See [construction and operating expenditure architecture](docs/operations-v02.md). The prototype uses save schema 5 and synthetic military initial values pending approval.

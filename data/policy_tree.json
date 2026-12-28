@@ -1,4 +1,3293 @@
 {
   "available_from_turn": 4,
-  "nodes": {}
+  "nodes": {
+    "eco_employment_foundation": {
+      "name": "고용정책 기반",
+      "category": "economy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "employment_plan"
+      ],
+      "excludes": [],
+      "effect_direction": "실업률↓",
+      "secondary_effects": "재정 부담",
+      "strategic_role": "공공 고용의 출발점",
+      "prerequisite_policies": []
+    },
+    "eco_tax_foundation": {
+      "name": "조세 기반 정비",
+      "category": "economy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "tax_reform"
+      ],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "초기 징수 비용",
+      "strategic_role": "안정적 세입 기반",
+      "prerequisite_policies": []
+    },
+    "eco_budget_foundation": {
+      "name": "예산 통제 체계",
+      "category": "economy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "austerity"
+      ],
+      "excludes": [],
+      "effect_direction": "부채 비율↓",
+      "secondary_effects": "생활 안정성↓",
+      "strategic_role": "재정 방어",
+      "prerequisite_policies": []
+    },
+    "eco_price_foundation": {
+      "name": "물가 관리 기반",
+      "category": "economy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "currency_stabilization"
+      ],
+      "excludes": [],
+      "effect_direction": "물가 안정 방향",
+      "secondary_effects": "실질 GDP 성장 둔화",
+      "strategic_role": "물가 위기 대응",
+      "prerequisite_policies": []
+    },
+    "eco_regional_jobs": {
+      "name": "지역 고용사업",
+      "category": "economy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "실업률↓",
+      "secondary_effects": "초기 예산 부담",
+      "strategic_role": "실업 집중 지역 회복",
+      "prerequisite_policies": [
+        "eco_employment_foundation"
+      ]
+    },
+    "eco_private_credit": {
+      "name": "민간 신용 정상화",
+      "category": "economy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "실질 GDP↑",
+      "secondary_effects": "부채 비율↑ 가능",
+      "strategic_role": "민간 경기 회복",
+      "prerequisite_policies": [
+        "eco_employment_foundation",
+        "eco_price_foundation"
+      ]
+    },
+    "eco_tax_collection": {
+      "name": "조세 행정 현대화",
+      "category": "economy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "통상 세입↑(재정)",
+      "secondary_effects": "행정 부담",
+      "strategic_role": "재정 흐름 확보",
+      "prerequisite_policies": [
+        "eco_tax_foundation"
+      ]
+    },
+    "eco_spending_review": {
+      "name": "지출 우선순위 심사",
+      "category": "economy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "통상 세출↓(재정)",
+      "secondary_effects": "생활 안정성↓ 가능",
+      "strategic_role": "비효율 제거",
+      "prerequisite_policies": [
+        "eco_budget_foundation"
+      ]
+    },
+    "eco_price_monitor": {
+      "name": "가격 통계 체계",
+      "category": "economy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "물가 변동 대응 기반",
+      "prerequisite_policies": [
+        "eco_price_foundation"
+      ]
+    },
+    "eco_demand_recovery": {
+      "name": "내수 회복 계획",
+      "category": "economy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "실질 GDP↑",
+      "secondary_effects": "물가상승 압력",
+      "strategic_role": "수요 주도 성장",
+      "prerequisite_policies": [
+        "eco_regional_jobs",
+        "eco_private_credit"
+      ]
+    },
+    "eco_investment_incentives": {
+      "name": "생산투자 지원",
+      "category": "economy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "통상 세입↓(재정)",
+      "strategic_role": "장기 산업 투자",
+      "prerequisite_policies": [
+        "eco_private_credit"
+      ]
+    },
+    "eco_broad_tax": {
+      "name": "과세 기반 확대",
+      "category": "economy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "eco_tax_relief"
+      ],
+      "effect_direction": "통상 세입↑(재정)",
+      "secondary_effects": "정치적 지지↓",
+      "strategic_role": "세입 우선",
+      "prerequisite_policies": [
+        "eco_tax_collection"
+      ]
+    },
+    "eco_tax_relief": {
+      "name": "민간 부담 경감",
+      "category": "economy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "eco_broad_tax"
+      ],
+      "effect_direction": "실질 GDP↑",
+      "secondary_effects": "통상 세입↓(재정)",
+      "strategic_role": "민간 우선",
+      "prerequisite_policies": [
+        "eco_tax_collection"
+      ]
+    },
+    "eco_fiscal_reserve": {
+      "name": "재정 완충기금",
+      "category": "economy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "재정 충격 흡수(별도)",
+      "secondary_effects": "가용 예산 잠금",
+      "strategic_role": "불황 대비",
+      "prerequisite_policies": [
+        "eco_spending_review",
+        "eco_price_monitor"
+      ]
+    },
+    "eco_regional_investment": {
+      "name": "지역 균형 투자",
+      "category": "economy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "예산·기간",
+      "strategic_role": "지역 성장",
+      "prerequisite_policies": [
+        "eco_demand_recovery"
+      ]
+    },
+    "eco_long_term_finance": {
+      "name": "장기 투자금융",
+      "category": "economy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "부채 비율↑ 가능",
+      "strategic_role": "설비 투자 확대",
+      "prerequisite_policies": [
+        "eco_investment_incentives"
+      ]
+    },
+    "eco_revenue_stabilization": {
+      "name": "안정적 세입 체계",
+      "category": "economy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "세입 변동 완화(재정)",
+      "secondary_effects": "행정 유지비",
+      "strategic_role": "예산 예측",
+      "prerequisite_policies": [
+        "eco_broad_tax"
+      ]
+    },
+    "eco_enterprise_growth": {
+      "name": "기업 성장 지원",
+      "category": "economy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "실업률↓",
+      "secondary_effects": "세입 기회비용",
+      "strategic_role": "민간 일자리 확대",
+      "prerequisite_policies": [
+        "eco_tax_relief"
+      ]
+    },
+    "eco_debt_management": {
+      "name": "공공부채 관리",
+      "category": "economy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "부채 비율↓",
+      "secondary_effects": "재량 지출 제약",
+      "strategic_role": "재정 건전성",
+      "prerequisite_policies": [
+        "eco_fiscal_reserve"
+      ]
+    },
+    "eco_productive_economy": {
+      "name": "생산성 성장 체제",
+      "category": "economy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "투자성과 정착",
+      "prerequisite_policies": [
+        "eco_regional_investment",
+        "eco_long_term_finance"
+      ]
+    },
+    "eco_reliable_budget": {
+      "name": "지속가능한 재정",
+      "category": "economy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "재정 변동 완화(재정)",
+      "secondary_effects": "예산 사용 제약",
+      "strategic_role": "안정적 재정",
+      "prerequisite_policies": [
+        "eco_revenue_stabilization",
+        "eco_debt_management"
+      ]
+    },
+    "eco_competitive_market": {
+      "name": "활력 있는 내수경제",
+      "category": "economy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "실질 GDP↑",
+      "secondary_effects": "가격 변동 위험",
+      "strategic_role": "시장 중심 성장",
+      "prerequisite_policies": [
+        "eco_enterprise_growth",
+        "eco_demand_recovery"
+      ]
+    },
+    "eco_countercyclical_framework": {
+      "name": "경기 대응 체제",
+      "category": "economy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "경제 충격 완화(별도)",
+      "secondary_effects": "예산 준비금",
+      "strategic_role": "불황 복원력",
+      "prerequisite_policies": [
+        "eco_debt_management",
+        "eco_price_monitor"
+      ]
+    },
+    "eco_economic_renaissance": {
+      "name": "경제의 르네상스",
+      "category": "economy",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "성장사업 효율(수정치)",
+      "secondary_effects": "운영비",
+      "strategic_role": "투자 또는 내수 경로의 궁극",
+      "prerequisite_groups": [
+        [
+          "eco_productive_economy"
+        ],
+        [
+          "eco_competitive_market"
+        ]
+      ]
+    },
+    "eco_fiscal_resilience": {
+      "name": "흔들리지 않는 국고",
+      "category": "economy",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "재정 위기 완충(별도)",
+      "secondary_effects": "준비금 유지",
+      "strategic_role": "재정 안정 궁극",
+      "prerequisite_policies": [
+        "eco_countercyclical_framework"
+      ]
+    },
+    "ind_capacity_foundation": {
+      "name": "생산시설 정비",
+      "category": "industry",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "industrial_development"
+      ],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "예산 부담",
+      "strategic_role": "설비 기반",
+      "prerequisite_policies": []
+    },
+    "ind_efficiency_foundation": {
+      "name": "공정 개선 기반",
+      "category": "industry",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "industrial_modernization"
+      ],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "전환 비용",
+      "strategic_role": "효율 기반",
+      "prerequisite_policies": []
+    },
+    "ind_import_foundation": {
+      "name": "수입 공급망 정비",
+      "category": "industry",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "resource_import_agreement"
+      ],
+      "excludes": [],
+      "effect_direction": "자원 공급↑(활성)",
+      "secondary_effects": "지속 비용",
+      "strategic_role": "외부 공급",
+      "prerequisite_policies": []
+    },
+    "ind_domestic_foundation": {
+      "name": "국내 자원 조사",
+      "category": "industry",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "domestic_resources"
+      ],
+      "excludes": [],
+      "effect_direction": "자원 공급↑(지연)",
+      "secondary_effects": "조사 비용",
+      "strategic_role": "국내 공급",
+      "prerequisite_policies": []
+    },
+    "ind_industrial_districts": {
+      "name": "산업단지 정비",
+      "category": "industry",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "지역 재정 부담",
+      "strategic_role": "기업 집적",
+      "prerequisite_policies": [
+        "ind_capacity_foundation"
+      ]
+    },
+    "ind_quality_standards": {
+      "name": "산업 규격 통일",
+      "category": "industry",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "중소기업 전환 부담",
+      "strategic_role": "일관된 품질",
+      "prerequisite_policies": [
+        "ind_efficiency_foundation"
+      ]
+    },
+    "ind_technical_training": {
+      "name": "산업 기술교육",
+      "category": "industry",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "기간·예산",
+      "strategic_role": "숙련 인력",
+      "prerequisite_policies": [
+        "ind_efficiency_foundation"
+      ]
+    },
+    "ind_supplier_network": {
+      "name": "공급처 다변화",
+      "category": "industry",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "외교·유지 비용",
+      "strategic_role": "수입 위험 분산",
+      "prerequisite_policies": [
+        "ind_import_foundation"
+      ]
+    },
+    "ind_resource_recycling": {
+      "name": "자원 재활용",
+      "category": "industry",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "생산 효율↓(전환기)",
+      "strategic_role": "자원 절감",
+      "prerequisite_policies": [
+        "ind_domestic_foundation"
+      ]
+    },
+    "ind_transport_infrastructure": {
+      "name": "산업 교통망 개선",
+      "category": "industry",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "공공 투자 비용",
+      "strategic_role": "지역 연결",
+      "prerequisite_policies": [
+        "ind_industrial_districts"
+      ]
+    },
+    "ind_civil_research": {
+      "name": "민간 산업연구소",
+      "category": "industry",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑(지연)",
+      "secondary_effects": "연구 비용",
+      "strategic_role": "기술 축적",
+      "prerequisite_policies": [
+        "ind_quality_standards",
+        "ind_technical_training"
+      ]
+    },
+    "ind_export_clusters": {
+      "name": "수출 특화 산업군",
+      "category": "industry",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "ind_material_independence"
+      ],
+      "effect_direction": "국제적 영향력↑",
+      "secondary_effects": "외부 수요 의존",
+      "strategic_role": "외향 산업",
+      "prerequisite_policies": [
+        "ind_industrial_districts",
+        "ind_supplier_network"
+      ]
+    },
+    "ind_material_independence": {
+      "name": "국내 소재 자립 계획",
+      "category": "industry",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "ind_export_clusters"
+      ],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "가격 상승 압력",
+      "strategic_role": "내향 산업",
+      "prerequisite_policies": [
+        "ind_resource_recycling"
+      ]
+    },
+    "ind_energy_efficiency": {
+      "name": "산업 에너지 절약",
+      "category": "industry",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "설비 전환 비용",
+      "strategic_role": "자원 효율",
+      "prerequisite_policies": [
+        "ind_quality_standards",
+        "ind_resource_recycling"
+      ]
+    },
+    "ind_national_infrastructure": {
+      "name": "전국 산업 기반망",
+      "category": "industry",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "장기 건설비",
+      "strategic_role": "대규모 기반",
+      "prerequisite_policies": [
+        "ind_transport_infrastructure"
+      ]
+    },
+    "ind_research_consortium": {
+      "name": "산학 연구 협력망",
+      "category": "industry",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "기술 공유",
+      "prerequisite_policies": [
+        "ind_civil_research"
+      ]
+    },
+    "ind_export_specialization": {
+      "name": "수출 산업 고도화",
+      "category": "industry",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "시장 충격 노출",
+      "strategic_role": "무역 성장",
+      "prerequisite_policies": [
+        "ind_export_clusters"
+      ]
+    },
+    "ind_domestic_materials": {
+      "name": "국내 소재 전환",
+      "category": "industry",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "생산 효율↓(초기)",
+      "strategic_role": "수입 의존 완화",
+      "prerequisite_policies": [
+        "ind_material_independence"
+      ]
+    },
+    "ind_efficient_factories": {
+      "name": "고효율 산업시설",
+      "category": "industry",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑",
+      "secondary_effects": "높은 투자비",
+      "strategic_role": "저자원 산업",
+      "prerequisite_policies": [
+        "ind_energy_efficiency",
+        "ind_civil_research"
+      ]
+    },
+    "ind_integrated_industry": {
+      "name": "통합 산업망",
+      "category": "industry",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "운영 복잡성",
+      "strategic_role": "범용 산업",
+      "prerequisite_policies": [
+        "ind_national_infrastructure",
+        "ind_efficient_factories"
+      ]
+    },
+    "ind_innovation_ecosystem": {
+      "name": "산업 혁신 생태계",
+      "category": "industry",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "연구 지연 단축(수정치)",
+      "secondary_effects": "연구 유지비",
+      "strategic_role": "기술 선도",
+      "prerequisite_policies": [
+        "ind_research_consortium"
+      ]
+    },
+    "ind_global_supply_hub": {
+      "name": "국제 공급 거점",
+      "category": "industry",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공급 충격 완화(별도)",
+      "secondary_effects": "외교 관계 의존",
+      "strategic_role": "개방형 공급",
+      "prerequisite_policies": [
+        "ind_export_specialization"
+      ]
+    },
+    "ind_domestic_supply_hub": {
+      "name": "국내 공급 순환망",
+      "category": "industry",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "자원 충격 완화(별도)",
+      "secondary_effects": "비용 상승 위험",
+      "strategic_role": "자립형 공급",
+      "prerequisite_policies": [
+        "ind_domestic_materials",
+        "ind_energy_efficiency"
+      ]
+    },
+    "ind_industrial_renaissance": {
+      "name": "산업의 새로운 시대",
+      "category": "industry",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "산업 투자 효율(수정치)",
+      "secondary_effects": "고정 연구·운영비",
+      "strategic_role": "첨단 산업 궁극",
+      "prerequisite_groups": [
+        [
+          "ind_integrated_industry"
+        ],
+        [
+          "ind_innovation_ecosystem"
+        ]
+      ]
+    },
+    "ind_resource_resilience": {
+      "name": "자원 위기를 넘어",
+      "category": "industry",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공급 위기 저항(별도)",
+      "secondary_effects": "공급망 유지비",
+      "strategic_role": "공급 안정 궁극",
+      "prerequisite_groups": [
+        [
+          "ind_global_supply_hub"
+        ],
+        [
+          "ind_domestic_supply_hub"
+        ]
+      ]
+    },
+    "soc_living_foundation": {
+      "name": "생활 지원 기초체계",
+      "category": "society",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "living_stability_plan"
+      ],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "예산 부담",
+      "strategic_role": "민생 기반",
+      "prerequisite_policies": []
+    },
+    "soc_education_foundation": {
+      "name": "교육체계 정비",
+      "category": "society",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "education_reform"
+      ],
+      "excludes": [],
+      "effect_direction": "행정 역량↑(지연)",
+      "secondary_effects": "교육 투자비",
+      "strategic_role": "교육 기반",
+      "prerequisite_policies": []
+    },
+    "soc_integration_foundation": {
+      "name": "사회 참여 기반",
+      "category": "society",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "social_integration"
+      ],
+      "excludes": [],
+      "effect_direction": "사회 통합도↑",
+      "secondary_effects": "운영비",
+      "strategic_role": "포용 기반",
+      "prerequisite_policies": []
+    },
+    "soc_insurance_foundation": {
+      "name": "사회보험 정비",
+      "category": "society",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "social_security"
+      ],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑(활성)",
+      "secondary_effects": "유지비",
+      "strategic_role": "보험 기반",
+      "prerequisite_policies": []
+    },
+    "soc_housing": {
+      "name": "주거 개선 사업",
+      "category": "society",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "건설비",
+      "strategic_role": "주거 불안 완화",
+      "prerequisite_policies": [
+        "soc_living_foundation"
+      ]
+    },
+    "soc_public_health": {
+      "name": "공공 보건망",
+      "category": "society",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "시설 유지비",
+      "strategic_role": "건강 접근성",
+      "prerequisite_policies": [
+        "soc_living_foundation",
+        "soc_insurance_foundation"
+      ]
+    },
+    "soc_vocational_access": {
+      "name": "직업교육 접근 확대",
+      "category": "society",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "실업률↓(지연)",
+      "secondary_effects": "교육비",
+      "strategic_role": "고용 기회",
+      "prerequisite_policies": [
+        "soc_education_foundation"
+      ]
+    },
+    "soc_equal_access": {
+      "name": "공공서비스 차별 개선",
+      "category": "society",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "사회 통합도↑",
+      "secondary_effects": "행정 전환 비용",
+      "strategic_role": "공정한 접근",
+      "prerequisite_policies": [
+        "soc_integration_foundation"
+      ]
+    },
+    "soc_insurance_coverage": {
+      "name": "사회보험 사각지대 개선",
+      "category": "society",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "보험 신뢰",
+      "prerequisite_policies": [
+        "soc_insurance_foundation"
+      ]
+    },
+    "soc_housing_network": {
+      "name": "지역 주거 공급망",
+      "category": "society",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "장기 투자",
+      "strategic_role": "생활 인프라",
+      "prerequisite_policies": [
+        "soc_housing"
+      ]
+    },
+    "soc_medical_access": {
+      "name": "지역 의료 접근성",
+      "category": "society",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑(활성)",
+      "secondary_effects": "유지비",
+      "strategic_role": "의료 불균형 완화",
+      "prerequisite_policies": [
+        "soc_public_health"
+      ]
+    },
+    "soc_higher_education": {
+      "name": "고등교육·연구 지원",
+      "category": "society",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑(지연)",
+      "secondary_effects": "예산 부담",
+      "strategic_role": "지식경제",
+      "prerequisite_groups": [
+        [
+          "soc_vocational_access"
+        ],
+        [
+          "soc_education_foundation",
+          "ind_technical_training"
+        ]
+      ]
+    },
+    "soc_civic_participation": {
+      "name": "시민 참여 확대",
+      "category": "society",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "행정 부담",
+      "strategic_role": "사회 참여",
+      "prerequisite_policies": [
+        "soc_equal_access"
+      ]
+    },
+    "soc_targeted_welfare": {
+      "name": "필요 기반 복지",
+      "category": "society",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "soc_universal_services"
+      ],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "심사 비용",
+      "strategic_role": "재정 절약형 복지",
+      "prerequisite_policies": [
+        "soc_insurance_coverage"
+      ]
+    },
+    "soc_urban_services": {
+      "name": "도시 생활 인프라",
+      "category": "society",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "건설·운영비",
+      "strategic_role": "도시 서비스",
+      "prerequisite_policies": [
+        "soc_housing_network"
+      ]
+    },
+    "soc_health_resilience": {
+      "name": "보건 위기 대응망",
+      "category": "society",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "사회 충격 완화(별도)",
+      "secondary_effects": "준비금",
+      "strategic_role": "위기 대응",
+      "prerequisite_policies": [
+        "soc_medical_access"
+      ]
+    },
+    "soc_research_scholarship": {
+      "name": "국가 장학·학술망",
+      "category": "society",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "장기 예산",
+      "strategic_role": "전문 인력",
+      "prerequisite_policies": [
+        "soc_higher_education"
+      ]
+    },
+    "soc_community_cooperation": {
+      "name": "지역 공동체 연대",
+      "category": "society",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "사회 통합도↑",
+      "secondary_effects": "지원 비용",
+      "strategic_role": "갈등 완충",
+      "prerequisite_policies": [
+        "soc_civic_participation"
+      ]
+    },
+    "soc_universal_services": {
+      "name": "보편적 서비스 기반",
+      "category": "society",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "soc_targeted_welfare"
+      ],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "상시 높은 비용",
+      "strategic_role": "보편형 복지",
+      "prerequisite_policies": [
+        "soc_insurance_coverage",
+        "soc_public_health"
+      ]
+    },
+    "soc_livable_cities": {
+      "name": "살기 좋은 도시",
+      "category": "society",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 위기 완충(별도)",
+      "secondary_effects": "시설 유지비",
+      "strategic_role": "주거·보건 통합",
+      "prerequisite_policies": [
+        "soc_urban_services",
+        "soc_health_resilience"
+      ]
+    },
+    "soc_knowledge_society": {
+      "name": "지식사회 기반",
+      "category": "society",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "교육 정책 효율(수정치)",
+      "secondary_effects": "상시 교육비",
+      "strategic_role": "교육 고도화",
+      "prerequisite_policies": [
+        "soc_research_scholarship"
+      ]
+    },
+    "soc_social_compact": {
+      "name": "새로운 사회계약",
+      "category": "society",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "협의·행정비",
+      "strategic_role": "사회 연대",
+      "prerequisite_policies": [
+        "soc_community_cooperation"
+      ]
+    },
+    "soc_welfare_security": {
+      "name": "생활 안전망",
+      "category": "society",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "복지 위기 완충(별도)",
+      "secondary_effects": "지속 재정",
+      "strategic_role": "사회보험 고도화",
+      "prerequisite_groups": [
+        [
+          "soc_targeted_welfare"
+        ],
+        [
+          "soc_universal_services"
+        ]
+      ]
+    },
+    "soc_society_of_opportunity": {
+      "name": "모두에게 열린 기회",
+      "category": "society",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "교육·참여 정책 효율(수정치)",
+      "secondary_effects": "장기 운영비",
+      "strategic_role": "기회 확대 궁극",
+      "prerequisite_policies": [
+        "soc_knowledge_society",
+        "soc_social_compact"
+      ]
+    },
+    "soc_secure_life": {
+      "name": "불안 없는 일상",
+      "category": "society",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활·사회 충격 완화(별도)",
+      "secondary_effects": "지속 재정",
+      "strategic_role": "생활 안정 궁극",
+      "prerequisite_groups": [
+        [
+          "soc_livable_cities"
+        ],
+        [
+          "soc_welfare_security"
+        ]
+      ]
+    },
+    "pol_transition_foundation": {
+      "name": "과도정부 운영 원칙",
+      "category": "government",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "transitional_government_declaration"
+      ],
+      "excludes": [],
+      "effect_direction": "정치적 정당성↑",
+      "secondary_effects": "공약 이행 부담",
+      "strategic_role": "초기 정부 운영",
+      "prerequisite_policies": []
+    },
+    "pol_administration_foundation": {
+      "name": "행정 조직 정비",
+      "category": "government",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "administrative_reform"
+      ],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "초기 전환비",
+      "strategic_role": "행정 기반",
+      "prerequisite_policies": []
+    },
+    "pol_consultation_foundation": {
+      "name": "국민 소통 기반",
+      "category": "government",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "public_consultation"
+      ],
+      "excludes": [],
+      "effect_direction": "정치적 지지↑",
+      "secondary_effects": "협의 비용",
+      "strategic_role": "정책 참여",
+      "prerequisite_policies": []
+    },
+    "pol_audit_foundation": {
+      "name": "공공회계 감독 기반",
+      "category": "government",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "public_audit"
+      ],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "행정 역량↓(초기)",
+      "strategic_role": "공공 감독",
+      "prerequisite_policies": []
+    },
+    "pol_legal_review": {
+      "name": "행정 법규 재검토",
+      "category": "government",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정치적 정당성↑",
+      "secondary_effects": "심사 비용",
+      "strategic_role": "법적 예측 가능성",
+      "prerequisite_policies": [
+        "pol_transition_foundation"
+      ]
+    },
+    "pol_civil_service": {
+      "name": "공무원 전문성 강화",
+      "category": "government",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "교육·인건비",
+      "strategic_role": "전문 관료",
+      "prerequisite_policies": [
+        "pol_administration_foundation"
+      ]
+    },
+    "pol_service_offices": {
+      "name": "지역 민원 창구",
+      "category": "government",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "행정 접근성",
+      "prerequisite_policies": [
+        "pol_consultation_foundation"
+      ]
+    },
+    "pol_open_accounts": {
+      "name": "재정 정보 공개",
+      "category": "government",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정치적 정당성↑",
+      "secondary_effects": "행정 부담",
+      "strategic_role": "재정 투명성",
+      "prerequisite_policies": [
+        "pol_audit_foundation"
+      ]
+    },
+    "pol_policy_evaluation": {
+      "name": "정책평가 제도",
+      "category": "government",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "심사 기간",
+      "strategic_role": "정책 품질",
+      "prerequisite_policies": [
+        "pol_administration_foundation",
+        "pol_audit_foundation"
+      ]
+    },
+    "pol_legal_consistency": {
+      "name": "법규 일관성 확보",
+      "category": "government",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정치적 정당성↑",
+      "secondary_effects": "검토 기간",
+      "strategic_role": "제도 안정",
+      "prerequisite_policies": [
+        "pol_legal_review"
+      ]
+    },
+    "pol_central_services": {
+      "name": "공통 행정서비스 체계",
+      "category": "government",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "pol_regional_services"
+      ],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "초기 정비 비용",
+      "strategic_role": "표준 중심",
+      "prerequisite_policies": [
+        "pol_civil_service"
+      ]
+    },
+    "pol_regional_services": {
+      "name": "지역 행정 자율 운영",
+      "category": "government",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "pol_central_services"
+      ],
+      "effect_direction": "정치적 지지↑",
+      "secondary_effects": "지역별 서비스 편차",
+      "strategic_role": "지역 대응 중심",
+      "prerequisite_policies": [
+        "pol_service_offices"
+      ]
+    },
+    "pol_accountability": {
+      "name": "공공 책임성 제도",
+      "category": "government",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "조사 부담",
+      "strategic_role": "책임성",
+      "prerequisite_policies": [
+        "pol_open_accounts"
+      ]
+    },
+    "pol_evidence_policy": {
+      "name": "자료 기반 정책 평가",
+      "category": "government",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정책 평가 효율(수정치)",
+      "secondary_effects": "자료 수집비",
+      "strategic_role": "장기 품질",
+      "prerequisite_policies": [
+        "pol_policy_evaluation"
+      ]
+    },
+    "pol_legal_service": {
+      "name": "권리 보호 행정창구",
+      "category": "government",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "사회 통합도↑",
+      "secondary_effects": "상담 운영비",
+      "strategic_role": "법과 행정 접근",
+      "prerequisite_policies": [
+        "pol_legal_consistency"
+      ]
+    },
+    "pol_standard_admin": {
+      "name": "행정 업무 표준화",
+      "category": "government",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "교육비",
+      "strategic_role": "효율 중심",
+      "prerequisite_policies": [
+        "pol_central_services",
+        "pol_evidence_policy"
+      ]
+    },
+    "pol_local_cooperation": {
+      "name": "지역 행정 협업망",
+      "category": "government",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생활 안정성↑",
+      "secondary_effects": "조정 비용",
+      "strategic_role": "지역 중심",
+      "prerequisite_policies": [
+        "pol_regional_services",
+        "pol_evidence_policy"
+      ]
+    },
+    "pol_independent_audit": {
+      "name": "독립적 회계 심사",
+      "category": "government",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "공공 신뢰도↑",
+      "secondary_effects": "절차 추가",
+      "strategic_role": "감사 고도화",
+      "prerequisite_policies": [
+        "pol_accountability"
+      ]
+    },
+    "pol_public_records": {
+      "name": "공공 기록체계",
+      "category": "government",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "기록 관리비",
+      "strategic_role": "행정 연속성",
+      "prerequisite_policies": [
+        "pol_open_accounts",
+        "pol_legal_consistency"
+      ]
+    },
+    "pol_professional_state": {
+      "name": "전문 행정국가",
+      "category": "government",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 정책 효율(수정치)",
+      "secondary_effects": "인력 유지비",
+      "strategic_role": "행정의 완성",
+      "prerequisite_groups": [
+        [
+          "pol_standard_admin"
+        ],
+        [
+          "pol_local_cooperation"
+        ]
+      ]
+    },
+    "pol_lawful_administration": {
+      "name": "법에 기반한 행정",
+      "category": "government",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정치적 정당성↑",
+      "secondary_effects": "지속 심사비",
+      "strategic_role": "권리 보호",
+      "prerequisite_policies": [
+        "pol_legal_service",
+        "pol_public_records"
+      ]
+    },
+    "pol_public_integrity": {
+      "name": "공공 청렴 체계",
+      "category": "government",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정치적 정당성↑",
+      "secondary_effects": "감독 비용",
+      "strategic_role": "신뢰 기반",
+      "prerequisite_policies": [
+        "pol_independent_audit"
+      ]
+    },
+    "pol_policy_learning": {
+      "name": "정책 학습 체계",
+      "category": "government",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정책 실패 충격 완화(별도)",
+      "secondary_effects": "평가 유지비",
+      "strategic_role": "정책 개선",
+      "prerequisite_policies": [
+        "pol_evidence_policy",
+        "pol_public_records"
+      ]
+    },
+    "pol_capable_government": {
+      "name": "유능한 행정부",
+      "category": "government",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "행정 투자 효율(수정치)",
+      "secondary_effects": "지속 운영비",
+      "strategic_role": "서비스 역량 궁극",
+      "prerequisite_policies": [
+        "pol_professional_state",
+        "pol_policy_learning"
+      ]
+    },
+    "pol_trusted_institutions": {
+      "name": "신뢰받는 국가기관",
+      "category": "government",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "정당성·신뢰 충격 완화(별도)",
+      "secondary_effects": "독립 감독비",
+      "strategic_role": "제도 신뢰 궁극",
+      "prerequisite_policies": [
+        "pol_lawful_administration",
+        "pol_public_integrity"
+      ]
+    },
+    "dip_trust_foundation": {
+      "name": "대외 공약 정비",
+      "category": "diplomacy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "international_trust_declaration"
+      ],
+      "excludes": [],
+      "effect_direction": "국제 신뢰도↑",
+      "secondary_effects": "공약 이행 부담",
+      "strategic_role": "신뢰 기반",
+      "prerequisite_policies": []
+    },
+    "dip_network_foundation": {
+      "name": "외교 연락망 정비",
+      "category": "diplomacy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "diplomatic_delegation"
+      ],
+      "excludes": [],
+      "effect_direction": "외교 관계망↑(활성)",
+      "secondary_effects": "유지비",
+      "strategic_role": "접촉 기반",
+      "prerequisite_policies": []
+    },
+    "dip_forum_foundation": {
+      "name": "국제 회의의 준비",
+      "category": "diplomacy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "international_economic_conference"
+      ],
+      "excludes": [],
+      "effect_direction": "국제적 영향력↑",
+      "secondary_effects": "회의 비용",
+      "strategic_role": "다자 기반",
+      "prerequisite_policies": []
+    },
+    "dip_trade_foundation": {
+      "name": "통상 관계 정비",
+      "category": "diplomacy",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "trade_normalization"
+      ],
+      "excludes": [],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "협의 비용",
+      "strategic_role": "교역 기반",
+      "prerequisite_policies": []
+    },
+    "dip_treaty_review": {
+      "name": "국제 협약 이행 검토",
+      "category": "diplomacy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제 신뢰도↑",
+      "secondary_effects": "협상 비용",
+      "strategic_role": "약속 이행",
+      "prerequisite_policies": [
+        "dip_trust_foundation"
+      ]
+    },
+    "dip_consular_services": {
+      "name": "영사 서비스 개선",
+      "category": "diplomacy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "외교 관계망↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "국민·기업 지원",
+      "prerequisite_policies": [
+        "dip_network_foundation"
+      ]
+    },
+    "dip_economic_delegations": {
+      "name": "경제 교류 대표단",
+      "category": "diplomacy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제적 영향력↑",
+      "secondary_effects": "출장·유지비",
+      "strategic_role": "경제 협력",
+      "prerequisite_policies": [
+        "dip_forum_foundation"
+      ]
+    },
+    "dip_trade_resolution": {
+      "name": "통상 분쟁 조정",
+      "category": "diplomacy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제 신뢰도↑",
+      "secondary_effects": "협상 양보",
+      "strategic_role": "교역 마찰 완화",
+      "prerequisite_policies": [
+        "dip_trade_foundation"
+      ]
+    },
+    "dip_cultural_exchange": {
+      "name": "학술·문화 교류",
+      "category": "diplomacy",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제 신뢰도↑",
+      "secondary_effects": "사업비",
+      "strategic_role": "비군사적 교류",
+      "prerequisite_policies": [
+        "dip_network_foundation",
+        "dip_forum_foundation"
+      ]
+    },
+    "dip_mediation": {
+      "name": "국제 분쟁 중재",
+      "category": "diplomacy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제적 영향력↑",
+      "secondary_effects": "외교 비용",
+      "strategic_role": "중재 역할",
+      "prerequisite_policies": [
+        "dip_treaty_review"
+      ]
+    },
+    "dip_bilateral_network": {
+      "name": "양자협력 네트워크",
+      "category": "diplomacy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "dip_multilateral_network"
+      ],
+      "effect_direction": "외교 관계망↑",
+      "secondary_effects": "개별 협상 부담",
+      "strategic_role": "양자 중심",
+      "prerequisite_policies": [
+        "dip_consular_services",
+        "dip_trade_resolution"
+      ]
+    },
+    "dip_multilateral_network": {
+      "name": "다자협력 네트워크",
+      "category": "diplomacy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [
+        "dip_bilateral_network"
+      ],
+      "effect_direction": "외교 관계망↑",
+      "secondary_effects": "공동 의무 부담",
+      "strategic_role": "다자 중심",
+      "prerequisite_policies": [
+        "dip_economic_delegations",
+        "dip_treaty_review"
+      ]
+    },
+    "dip_trade_credit": {
+      "name": "통상 신용 협의",
+      "category": "diplomacy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "재정 부담",
+      "strategic_role": "교역 안정",
+      "prerequisite_policies": [
+        "dip_trade_resolution"
+      ]
+    },
+    "dip_academic_network": {
+      "name": "국제 학술 네트워크",
+      "category": "diplomacy",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "생산 효율↑(지연)",
+      "secondary_effects": "교육·교류비",
+      "strategic_role": "지식 교류",
+      "prerequisite_policies": [
+        "dip_cultural_exchange"
+      ]
+    },
+    "dip_bilateral_agreements": {
+      "name": "양자협력 협정 체계",
+      "category": "diplomacy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제 신뢰도↑",
+      "secondary_effects": "유지·조정비",
+      "strategic_role": "양자 관계 심화",
+      "prerequisite_policies": [
+        "dip_bilateral_network"
+      ]
+    },
+    "dip_multilateral_forum": {
+      "name": "다자경제 협의체",
+      "category": "diplomacy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제적 영향력↑",
+      "secondary_effects": "참여 의무",
+      "strategic_role": "다자 조정",
+      "prerequisite_policies": [
+        "dip_multilateral_network"
+      ]
+    },
+    "dip_trade_diversification": {
+      "name": "교역시장 다변화",
+      "category": "diplomacy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "자원 공급↑",
+      "secondary_effects": "전환비",
+      "strategic_role": "특정국 의존 감소",
+      "prerequisite_policies": [
+        "dip_trade_credit"
+      ]
+    },
+    "dip_academic_partnerships": {
+      "name": "국제 연구 파트너십",
+      "category": "diplomacy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "연구 지원 효율(수정치)",
+      "secondary_effects": "연구비",
+      "strategic_role": "민간 기술 협력",
+      "prerequisite_policies": [
+        "dip_academic_network"
+      ]
+    },
+    "dip_crisis_diplomacy": {
+      "name": "외교 위기 협의망",
+      "category": "diplomacy",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "외교 충격 완화(별도)",
+      "secondary_effects": "연락망 유지비",
+      "strategic_role": "분쟁 위험 완충",
+      "prerequisite_policies": [
+        "dip_mediation",
+        "dip_consular_services"
+      ]
+    },
+    "dip_trusted_partner": {
+      "name": "신뢰받는 협력 상대",
+      "category": "diplomacy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제 신뢰도↑",
+      "secondary_effects": "협약 준수 비용",
+      "strategic_role": "신뢰 회복",
+      "prerequisite_groups": [
+        [
+          "dip_bilateral_agreements"
+        ],
+        [
+          "dip_multilateral_forum"
+        ]
+      ]
+    },
+    "dip_commercial_bridge": {
+      "name": "교역 연결국",
+      "category": "diplomacy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "통상 충격 완화(별도)",
+      "secondary_effects": "교역망 유지비",
+      "strategic_role": "경제 외교",
+      "prerequisite_policies": [
+        "dip_trade_diversification"
+      ]
+    },
+    "dip_knowledge_bridge": {
+      "name": "국제 지식 교류 거점",
+      "category": "diplomacy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "외교·연구 정책 효율(수정치)",
+      "secondary_effects": "교류비",
+      "strategic_role": "학술 외교",
+      "prerequisite_policies": [
+        "dip_academic_partnerships"
+      ]
+    },
+    "dip_diplomatic_resilience": {
+      "name": "외교적 복원력",
+      "category": "diplomacy",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국제관계 악화 완충(별도)",
+      "secondary_effects": "유지비",
+      "strategic_role": "위기 대응",
+      "prerequisite_policies": [
+        "dip_crisis_diplomacy"
+      ]
+    },
+    "dip_european_partner": {
+      "name": "유럽의 협력 중심",
+      "category": "diplomacy",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "외교 협력 효율(수정치)",
+      "secondary_effects": "협의 의무",
+      "strategic_role": "경제·협력 궁극",
+      "prerequisite_policies": [
+        "dip_trusted_partner",
+        "dip_commercial_bridge"
+      ]
+    },
+    "dip_bridge_between_worlds": {
+      "name": "세계 사이의 가교",
+      "category": "diplomacy",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "외교 충격·연구 협력 개선(별도)",
+      "secondary_effects": "정기 비용",
+      "strategic_role": "중재·교류 궁극",
+      "prerequisite_policies": [
+        "dip_diplomatic_resilience",
+        "dip_knowledge_bridge"
+      ]
+    },
+    "def_administrative_foundation": {
+      "name": "국방기관 관리기반",
+      "category": "defense",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "defense_administration"
+      ],
+      "excludes": [],
+      "effect_direction": "군수·국방행정 역량↑",
+      "secondary_effects": "행정 비용",
+      "strategic_role": "국방 운영 기반",
+      "prerequisite_policies": [],
+      "subcategory": "administration"
+    },
+    "def_budget_foundation": {
+      "name": "국방예산 감독기반",
+      "category": "defense",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "defense_budget_review"
+      ],
+      "excludes": [],
+      "effect_direction": "통상 세출↓(재정)",
+      "secondary_effects": "군수·국방행정 역량↓(초기)",
+      "strategic_role": "재정 감독",
+      "prerequisite_policies": [],
+      "subcategory": "administration"
+    },
+    "def_crisis_foundation": {
+      "name": "국가 위기대응 기반",
+      "category": "defense",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "civil_emergency_response"
+      ],
+      "excludes": [],
+      "effect_direction": "행정 역량↑",
+      "secondary_effects": "유지비",
+      "strategic_role": "재난 협조",
+      "prerequisite_policies": [],
+      "subcategory": "administration"
+    },
+    "def_conversion_foundation": {
+      "name": "민군 산업 협의기반",
+      "category": "defense",
+      "stage": 1,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [
+        "civilian_industry_conversion"
+      ],
+      "excludes": [],
+      "effect_direction": "생산 기반↑",
+      "secondary_effects": "군수·국방행정 역량↓",
+      "strategic_role": "민간 투자",
+      "prerequisite_policies": [],
+      "subcategory": "administration"
+    },
+    "def_research_office": {
+      "name": "국방 연구행정실",
+      "category": "defense",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "연구사업 관리 상태 해금(별도)",
+      "secondary_effects": "관리비",
+      "strategic_role": "공통 연구 기반",
+      "prerequisite_groups": [
+        [
+          "def_administrative_foundation"
+        ],
+        [
+          "def_conversion_foundation"
+        ]
+      ],
+      "subcategory": "administration"
+    },
+    "def_infantry_catalog": {
+      "name": "보병 장비 체계",
+      "category": "defense",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "보병 연구 범주 해금(별도)",
+      "secondary_effects": "연구비",
+      "strategic_role": "장비 분류 체계",
+      "prerequisite_policies": [
+        "def_administrative_foundation"
+      ],
+      "subcategory": "infantry"
+    },
+    "def_armor_catalog": {
+      "name": "기갑 장비 체계",
+      "category": "defense",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "기갑 연구 범주 해금(별도)",
+      "secondary_effects": "연구비",
+      "strategic_role": "기갑 분야 진입",
+      "prerequisite_policies": [
+        "def_administrative_foundation"
+      ],
+      "subcategory": "armor"
+    },
+    "def_artillery_catalog": {
+      "name": "포병 장비 체계",
+      "category": "defense",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "포병 연구 범주 해금(별도)",
+      "secondary_effects": "연구비",
+      "strategic_role": "포병 분야 진입",
+      "prerequisite_policies": [
+        "def_administrative_foundation"
+      ],
+      "subcategory": "artillery"
+    },
+    "def_aviation_catalog": {
+      "name": "항공 장비 체계",
+      "category": "defense",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "항공 연구 범주 해금(별도)",
+      "secondary_effects": "연구비",
+      "strategic_role": "항공 분야 진입",
+      "prerequisite_groups": [
+        [
+          "def_administrative_foundation"
+        ],
+        [
+          "def_crisis_foundation"
+        ]
+      ],
+      "subcategory": "aviation"
+    },
+    "def_naval_catalog": {
+      "name": "해군 장비 체계",
+      "category": "defense",
+      "stage": 2,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "해군 연구 범주 해금(별도)",
+      "secondary_effects": "연구비",
+      "strategic_role": "해군 분야 진입",
+      "prerequisite_policies": [
+        "def_administrative_foundation"
+      ],
+      "subcategory": "naval"
+    },
+    "def_kar98k": {
+      "name": "Kar98k 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "보병 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "초기 역사 장비 콘텐츠",
+      "prerequisite_policies": [
+        "def_infantry_catalog"
+      ],
+      "subcategory": "infantry"
+    },
+    "def_mg34": {
+      "name": "MG34 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "보병 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "동시대 장비 콘텐츠",
+      "prerequisite_policies": [
+        "def_infantry_catalog"
+      ],
+      "subcategory": "infantry"
+    },
+    "def_panzer_iii": {
+      "name": "3호 전차 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "기갑 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "초기 기갑 콘텐츠",
+      "prerequisite_policies": [
+        "def_armor_catalog"
+      ],
+      "subcategory": "armor"
+    },
+    "def_panzer_iv": {
+      "name": "4호 전차 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "기갑 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "초기 기갑 콘텐츠",
+      "prerequisite_policies": [
+        "def_armor_catalog"
+      ],
+      "subcategory": "armor"
+    },
+    "def_lefh18": {
+      "name": "leFH 18 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "포병 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "초기 포병 콘텐츠",
+      "prerequisite_policies": [
+        "def_artillery_catalog"
+      ],
+      "subcategory": "artillery"
+    },
+    "def_ju87": {
+      "name": "Ju 87 슈투카 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "항공 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "항공 역사 콘텐츠",
+      "prerequisite_policies": [
+        "def_aviation_catalog"
+      ],
+      "subcategory": "aviation"
+    },
+    "def_bf109": {
+      "name": "Bf 109 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "항공 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "항공 역사 콘텐츠",
+      "prerequisite_policies": [
+        "def_aviation_catalog"
+      ],
+      "subcategory": "aviation"
+    },
+    "def_uboat": {
+      "name": "U보트 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "해군 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "잠수함 역사 콘텐츠",
+      "prerequisite_policies": [
+        "def_naval_catalog"
+      ],
+      "subcategory": "naval"
+    },
+    "def_surface_vessels": {
+      "name": "수상함 역사 장비 등록",
+      "category": "defense",
+      "stage": 3,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "해군 장비 항목 해금(별도)",
+      "secondary_effects": "가용 예산",
+      "strategic_role": "수상함 역사 콘텐츠",
+      "prerequisite_policies": [
+        "def_naval_catalog"
+      ],
+      "subcategory": "naval"
+    },
+    "def_mg42": {
+      "name": "MG42 역사 장비 등록",
+      "category": "defense",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "보병 장비 항목 해금(별도)",
+      "secondary_effects": "기간·예산",
+      "strategic_role": "후속 시대 콘텐츠",
+      "prerequisite_policies": [
+        "def_mg34"
+      ],
+      "subcategory": "infantry"
+    },
+    "def_sfh18": {
+      "name": "sFH 18 역사 장비 등록",
+      "category": "defense",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "포병 장비 항목 해금(별도)",
+      "secondary_effects": "기간·예산",
+      "strategic_role": "포병 장비 콘텐츠",
+      "prerequisite_policies": [
+        "def_lefh18"
+      ],
+      "subcategory": "artillery"
+    },
+    "def_pak40": {
+      "name": "PaK 40 역사 장비 등록",
+      "category": "defense",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "포병 장비 항목 해금(별도)",
+      "secondary_effects": "기간·예산",
+      "strategic_role": "포병 장비 콘텐츠",
+      "prerequisite_policies": [
+        "def_lefh18"
+      ],
+      "subcategory": "artillery"
+    },
+    "def_dual_use_research": {
+      "name": "민군 연구·사업 회계 협력",
+      "category": "defense",
+      "stage": 4,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "사업 회계 관리(별도)",
+      "secondary_effects": "감독비",
+      "strategic_role": "산업과 국방의 회계 연결",
+      "prerequisite_groups": [
+        [
+          "def_research_office",
+          "def_budget_foundation"
+        ],
+        [
+          "ind_civil_research",
+          "def_budget_foundation"
+        ]
+      ],
+      "subcategory": "administration"
+    },
+    "def_infantry_standard": {
+      "name": "보병 장비 도감 완성",
+      "category": "defense",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "보병 분야 사업 관리 해금(별도)",
+      "secondary_effects": "지속 관리비",
+      "strategic_role": "보병 경로 완성",
+      "prerequisite_groups": [
+        [
+          "def_kar98k"
+        ],
+        [
+          "def_mg42"
+        ]
+      ],
+      "subcategory": "infantry"
+    },
+    "def_panther": {
+      "name": "판터 역사 장비 등록",
+      "category": "defense",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "기갑 장비 항목 해금(별도)",
+      "secondary_effects": "기간·예산",
+      "strategic_role": "후기 기갑 콘텐츠",
+      "prerequisite_groups": [
+        [
+          "def_panzer_iii"
+        ],
+        [
+          "def_panzer_iv"
+        ]
+      ],
+      "subcategory": "armor"
+    },
+    "def_air_programme": {
+      "name": "항공 장비 도감 완성",
+      "category": "defense",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "항공 분야 사업 관리 해금(별도)",
+      "secondary_effects": "관리비",
+      "strategic_role": "항공 경로 완성",
+      "prerequisite_groups": [
+        [
+          "def_ju87"
+        ],
+        [
+          "def_bf109"
+        ]
+      ],
+      "subcategory": "aviation"
+    },
+    "def_naval_programme": {
+      "name": "해군 장비 도감 완성",
+      "category": "defense",
+      "stage": 5,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "해군 분야 사업 관리 해금(별도)",
+      "secondary_effects": "관리비",
+      "strategic_role": "해군 경로 완성",
+      "prerequisite_groups": [
+        [
+          "def_uboat"
+        ],
+        [
+          "def_surface_vessels"
+        ]
+      ],
+      "subcategory": "naval"
+    },
+    "def_tiger": {
+      "name": "티거 I 역사 장비 등록",
+      "category": "defense",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "기갑 장비 항목 해금 및 수집 완료(별도)",
+      "secondary_effects": "기간·예산",
+      "strategic_role": "기갑 경로 궁극 콘텐츠",
+      "prerequisite_groups": [
+        [
+          "def_panzer_iv"
+        ],
+        [
+          "def_panther"
+        ]
+      ],
+      "subcategory": "armor"
+    },
+    "def_artillery_collection": {
+      "name": "포병 장비 도감 완성",
+      "category": "defense",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "포병 분야 사업 관리 해금(별도)",
+      "secondary_effects": "관리비",
+      "strategic_role": "포병 경로 궁극 콘텐츠",
+      "prerequisite_groups": [
+        [
+          "def_sfh18"
+        ],
+        [
+          "def_pak40"
+        ]
+      ],
+      "subcategory": "artillery"
+    },
+    "def_defense_accountability": {
+      "name": "통합 국방사업 관리",
+      "category": "defense",
+      "stage": 6,
+      "type": "draft",
+      "once_per_game": true,
+      "base_cost": null,
+      "ongoing_cost": null,
+      "requirements": {},
+      "effects": {},
+      "fiscal_effects": {},
+      "initial_equivalents": [],
+      "excludes": [],
+      "effect_direction": "국방 사업 관리 체계 확립(별도)",
+      "secondary_effects": "감독 유지비",
+      "strategic_role": "한 분야 전문화와 책임성의 궁극",
+      "prerequisite_groups": [
+        [
+          "def_dual_use_research",
+          "def_infantry_standard"
+        ],
+        [
+          "def_dual_use_research",
+          "def_air_programme"
+        ],
+        [
+          "def_dual_use_research",
+          "def_naval_programme"
+        ],
+        [
+          "def_dual_use_research",
+          "def_panther"
+        ],
+        [
+          "def_dual_use_research",
+          "def_sfh18"
+        ]
+      ],
+      "subcategory": "administration"
+    }
+  }
 }

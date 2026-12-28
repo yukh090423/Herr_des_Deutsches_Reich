@@ -16,6 +16,29 @@ def load_data(name, data_dir=DATA_DIR):
     return read_json(Path(data_dir) / name)
 
 
+def merge_policy_content(initial, tree):
+    """Combine separate catalogs without allowing either to overwrite the other."""
+    if not isinstance(initial, dict) or not isinstance(tree, dict) or set(tree) != {"available_from_turn", "nodes"}:
+        raise ValueError("Invalid policy catalogs")
+    start, nodes = tree["available_from_turn"], tree["nodes"]
+    if type(start) is not int or start < 0 or not isinstance(nodes, dict):
+        raise ValueError("Invalid policy tree start or nodes")
+    if set(initial) & set(nodes):
+        raise ValueError("Duplicate policy ID across initial catalog and policy tree")
+    merged = {}
+    for group, entries in (("initial", initial), ("tree", nodes)):
+        for key, policy in entries.items():
+            if not isinstance(policy, dict):
+                raise ValueError(f"Invalid policy object: {key}")
+            entry = dict(policy, policy_group=group)
+            if group == "tree":
+                first = entry.setdefault("available_from_turn", start)
+                if type(first) is not int or first < start:
+                    raise ValueError(f"Tree policy starts before tree phase: {key}")
+            merged[key] = entry
+    return merged
+
+
 def _stat_map(mapping, stats):
     if not isinstance(mapping, dict):
         raise ValueError("Expected stat-to-number map")
@@ -73,6 +96,17 @@ def validate_content(policies, events, model):
                 not isinstance(x, str) or x == key or x not in policies for x in required)
                 or len(set(required)) != len(required)):
             raise ValueError(f"Invalid policy prerequisites: {key}")
+        equivalents = policy.get("initial_equivalents", [])
+        if (not isinstance(equivalents, list) or any(
+                not isinstance(x, str) or x not in policies
+                or policies[x].get("policy_group") != "initial" for x in equivalents)
+                or len(set(equivalents)) != len(equivalents)):
+            raise ValueError(f"Invalid initial policy equivalents: {key}")
+        if equivalents and (policy.get("policy_group") != "tree" or required):
+            raise ValueError(f"Only a tree root may have initial equivalents: {key}")
+        if policy.get("policy_group") == "tree" and any(
+                policies[x].get("policy_group") != "tree" for x in required):
+            raise ValueError(f"Tree prerequisites must be tree nodes: {key}")
         excluded = policy.get("excludes", [])
         if not isinstance(excluded, list) or any(not isinstance(x, str) or x == key or x not in policies for x in excluded):
             raise ValueError(f"Invalid policy exclusions: {key}")

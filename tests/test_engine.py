@@ -34,6 +34,7 @@ class EngineTests(unittest.TestCase):
         config = load_data("interactions.json")
         self.write("interactions.json", dict(config, interactions=[]))
         self.write("policies.json", {"test": POLICY})
+        self.write("policy_tree.json", load_data("policy_tree.json"))
         self.write("events.json", EMPTY_EVENTS)
 
     def write(self, name, value):
@@ -680,6 +681,89 @@ class EngineTests(unittest.TestCase):
                                      "b": dict(POLICY, prerequisite_policies=["a"])})
         with self.assertRaises(ValueError):
             self.engine()
+
+    def _tree_fixture(self):
+        initial = {
+            "initial_a": dict(POLICY, type="one_time", available_until_turn=3),
+            "initial_b": dict(POLICY, type="one_time", available_until_turn=3)
+        }
+        nodes = {
+            "root": dict(POLICY, type="one_time", initial_equivalents=["initial_a", "initial_b"]),
+            "second": dict(POLICY, type="one_time", prerequisite_policies=["root"]),
+            "other_root": dict(POLICY, type="one_time"),
+            "combined": dict(POLICY, type="one_time", prerequisite_policies=["second", "other_root"])
+        }
+        self.write("policies.json", initial)
+        self.write("policy_tree.json", {"available_from_turn": 4, "nodes": nodes})
+        return initial, nodes
+
+    def test_initial_policy_substitutes_tree_root_without_effect_or_cost(self):
+        self._tree_fixture()
+        for selected in ("initial_a", "initial_b"):
+            with self.subTest(selected=selected):
+                game = self.engine()
+                self.assertEqual(set(game.initial_policy_catalog), {"initial_a", "initial_b"})
+                self.assertEqual(set(game.policy_tree_catalog), {"root", "second", "other_root", "combined"})
+                self.assertTrue(game.enact_policy(selected))
+                self.assertFalse(game.enact_policy("second"))
+                self.assertIn("not_yet_available", game.policy_tree_catalog["second"]["blockers"])
+                for _ in range(4):
+                    game.advance_turn()
+                root = game.policy_tree_catalog["root"]
+                self.assertEqual(root["skipped_by"], [selected])
+                self.assertFalse(root["enacted"])
+                self.assertIn("substituted_by_initial", root["blockers"])
+                before = game.state
+                self.assertFalse(game.enact_policy("root"))
+                self.assertEqual(game.state, before)
+                self.assertTrue(game.policy_tree_catalog["second"]["prerequisite_status"]["root"])
+                self.assertTrue(game.enact_policy("second"))
+                self.assertNotIn("root", game.state["policy_last_enacted"])
+                self.assertFalse(game.enact_policy("combined"))
+                self.assertTrue(game.enact_policy("other_root"))
+                self.assertTrue(game.enact_policy("combined"))
+
+    def test_tree_root_required_when_initial_not_selected(self):
+        self._tree_fixture()
+        game = self.engine()
+        self.assertFalse(game.enact_policy("root"))
+        for _ in range(4):
+            game.advance_turn()
+        self.assertFalse(game.enact_policy("second"))
+        self.assertIn("prerequisite:root", game.policy_tree_catalog["second"]["blockers"])
+        self.assertTrue(game.enact_policy("root"))
+        self.assertTrue(game.enact_policy("second"))
+        self.assertTrue(game.policy_tree_catalog["root"]["enacted"])
+        self.assertEqual(game.policy_tree_catalog["root"]["skipped_by"], [])
+
+    def test_tree_substitution_save_roundtrip(self):
+        self._tree_fixture()
+        game = self.engine()
+        self.assertTrue(game.enact_policy("initial_a"))
+        for _ in range(4):
+            game.advance_turn()
+        path = self.data / "tree-save.json"
+        game.save(path)
+        resumed = GameEngine.load(path, data_dir=self.data)
+        self.assertEqual(resumed.policy_tree_catalog, game.policy_tree_catalog)
+        self.assertEqual(resumed.state, game.state)
+        self.assertTrue(resumed.enact_policy("second"))
+
+    def test_tree_validation_rejects_invalid_structure(self):
+        initial, nodes = self._tree_fixture()
+        for bad_nodes in (
+                {**nodes, "initial_a": nodes["root"]},
+                {**nodes, "root": dict(nodes["root"], initial_equivalents=["missing"])},
+                {**nodes, "root": dict(nodes["root"], initial_equivalents=["other_root"])},
+                {**nodes, "second": dict(nodes["second"], initial_equivalents=["initial_a"])},
+                {**nodes, "second": dict(nodes["second"], prerequisite_policies=["initial_a"])},
+                {**nodes, "root": dict(nodes["root"], available_from_turn=3)},
+                {**nodes, "root": dict(nodes["root"], initial_equivalents=[], prerequisite_policies=["second"])},
+        ):
+            with self.subTest(nodes=bad_nodes):
+                self.write("policy_tree.json", {"available_from_turn": 4, "nodes": bad_nodes})
+                with self.assertRaises(ValueError):
+                    self.engine()
 
     def test_prototype_save_matches_initial_state(self):
         from backend.content import DATA_DIR

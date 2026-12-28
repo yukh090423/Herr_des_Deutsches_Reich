@@ -11,7 +11,10 @@ def main():
     source.add_argument("--seed", type=int)
     source.add_argument("--load", metavar="PATH", help="Resume a compatible save")
     parser.add_argument("--save", metavar="PATH", help="Save final state")
-    parser.add_argument("--list-policies", action="store_true")
+    catalog = parser.add_mutually_exclusive_group()
+    catalog.add_argument("--list-policies", action="store_true")
+    catalog.add_argument("--list-initial-policies", action="store_true")
+    catalog.add_argument("--list-policy-tree", action="store_true")
     parser.add_argument("--policy", action="append", default=[], help="Enact a policy at startup by ID; repeat flag for multiple policies")
     args = parser.parse_args()
     if args.turns < 0:
@@ -20,8 +23,11 @@ def main():
         game = GameEngine.load(args.load) if args.load else GameEngine(seed=args.seed)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(f"cannot load game: {exc}")
-    if args.list_policies:
-        print(json.dumps(game.policy_catalog, ensure_ascii=False, indent=2))
+    if args.list_policies or args.list_initial_policies or args.list_policy_tree:
+        selected = (game.initial_policy_catalog if args.list_initial_policies
+                    else game.policy_tree_catalog if args.list_policy_tree
+                    else game.policy_catalog)
+        print(json.dumps(selected, ensure_ascii=False, indent=2))
         return
     for key in args.policy:
         if key not in game.policy_catalog:

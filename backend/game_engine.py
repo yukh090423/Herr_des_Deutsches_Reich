@@ -7,10 +7,11 @@ import os
 import random
 import tempfile
 
-from .content import DATA_DIR, load_data, read_json, validate_content
+from .content import DATA_DIR, load_data, read_json, validate_content, merge_policy_content
 from .state_utils import number, validate_state
 from .policy_engine import (run_policy, stop_policy, stop_unaffordable, process_policy_boundary,
-                            effective_state, policy_blockers, policy_requirement_status, cal_cost)
+                            effective_state, policy_blockers, policy_requirement_status, cal_cost,
+                            policy_skipped_by, policy_prerequisite_met)
 from .event import select_events, apply_event_effects, tick_events
 from .economy import cal_budget, nominal_gdp, advance_price_levels, validate_fiscal_rules
 
@@ -45,14 +46,15 @@ class GameEngine:
         self._interaction_config = load_data("interactions.json", data_dir)
         self._model = MetricModel(self._metric_config, self._interaction_config)
         validate_state(self._state, self._model)
-        self._policies = load_data("policies.json", data_dir)
+        self._policy_tree_config = load_data("policy_tree.json", data_dir)
+        self._policies = merge_policy_content(load_data("policies.json", data_dir), self._policy_tree_config)
         self._events = load_data("events.json", data_dir)
         self._rules = load_data("game_rules.json", data_dir)
         validate_content(self._policies, self._events, self._model)
         validate_fiscal_rules(self._rules["fiscal"])
         self._validate_references(self._state)
         validate_state(self._effective(self._state), self._model)
-        self._content_digest = _digest([self._rules, self._policies, self._events, self._metric_config, self._interaction_config])
+        self._content_digest = _digest([self._rules, self._policies, self._policy_tree_config, self._events, self._metric_config, self._interaction_config])
 
     def _validate_references(self, state):
         if not set(state["active_events"]) <= set(self._events["ongoing_events"]):
@@ -112,12 +114,24 @@ class GameEngine:
             result[key] = {**deepcopy(policy), "cost": cal_cost(self._state, policy),
                            "requirement_status": status,
                            "prerequisite_status": {
-                               required: required in self._state["policy_last_enacted"]
+                               required: policy_prerequisite_met(self._state, required, self._policies)
                                for required in policy.get("prerequisite_policies", [])},
+                           "skipped_by": policy_skipped_by(self._state, policy),
+                           "enacted": key in self._state["policy_last_enacted"],
                            "available": not reasons, "blockers": reasons,
                            "active": key in self._state["active_policies"],
                            "pending": key in self._state["pending_policies"]}
         return result
+
+    @property
+    def initial_policy_catalog(self):
+        return {key: policy for key, policy in self.policy_catalog.items()
+                if policy["policy_group"] == "initial"}
+
+    @property
+    def policy_tree_catalog(self):
+        return {key: policy for key, policy in self.policy_catalog.items()
+                if policy["policy_group"] == "tree"}
 
     def _commit(self, state):
         validate_state(state, self._model)

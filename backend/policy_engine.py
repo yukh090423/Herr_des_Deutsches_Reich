@@ -1,7 +1,7 @@
 """Data-driven lifecycle, requirements and reversible policy overlays."""
 from copy import deepcopy
 from math import fsum
-from .content import load_data, DATA_DIR
+from .content import load_data, DATA_DIR, merge_policy_content
 from .state_utils import apply_effects, number
 
 FISCAL_KEYS = ("revenue", "expenditure")
@@ -46,6 +46,17 @@ def policy_requirement_status(state, policy, policies, model):
             for name, minimum in policy["requirements"].items()}
 
 
+def policy_skipped_by(state, policy):
+    """An initial enactment substitutes for a root, never pays or grants its effects."""
+    return sorted(key for key in policy.get("initial_equivalents", [])
+                  if key in state["policy_last_enacted"])
+
+
+def policy_prerequisite_met(state, policy_id, policies):
+    return (policy_id in state["policy_last_enacted"]
+            or bool(policy_skipped_by(state, policies[policy_id])))
+
+
 def policy_blockers(state, policy_id, policies, model, *, requirement_status=None):
     policy = policies[policy_id]
     kind = policy["type"]
@@ -59,8 +70,10 @@ def policy_blockers(state, policy_id, policies, model, *, requirement_status=Non
         result.append("window_closed")
     if (kind == "one_time" or policy.get("once_per_game", False)) and last is not None:
         result.append("already_enacted")
+    if policy_skipped_by(state, policy):
+        result.append("substituted_by_initial")
     for prerequisite in policy.get("prerequisite_policies", []):
-        if prerequisite not in state["policy_last_enacted"]:
+        if not policy_prerequisite_met(state, prerequisite, policies):
             result.append("prerequisite:" + prerequisite)
     if kind == "repeat" and last is not None and turn - last < policy.get("cooldown_turns", 2):
         result.append("cooldown")
@@ -152,4 +165,4 @@ def process_policy_boundary(state, policies, model):
 
 
 def load_policies(data_dir=DATA_DIR):
-    return load_data("policies.json", data_dir)
+    return merge_policy_content(load_data("policies.json", data_dir), load_data("policy_tree.json", data_dir))
